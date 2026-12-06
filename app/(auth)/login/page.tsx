@@ -111,29 +111,26 @@ export default function LoginPage() {
           true
         );
 
+        const csrfResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/auth/csrf`,
+          { credentials: "include", cache: "no-store" }
+        );
+        const csrfData = await csrfResponse.json();
+
         const res =
           await fetch(
             `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
             {
-              method:
-                "POST",
-
+              method: "POST",
               headers: {
-                "Content-Type":
-                  "application/json",
+                "Content-Type": "application/json",
+                "X-CSRF-Token": csrfData.csrfToken,
               },
-
-              credentials:
-                "include",
-
-              body: JSON.stringify(
-                {
-                  identifier:
-                    identifier.trim(),
-
-                  password,
-                }
-              ),
+              credentials: "include",
+              body: JSON.stringify({
+                identifier: identifier.trim(),
+                password,
+              }),
             }
           );
 
