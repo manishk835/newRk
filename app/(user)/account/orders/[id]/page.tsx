@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
+declare global { interface Window { Razorpay: any; } }
+
 type OrderItem = {
   title: string;
   price: number;
@@ -216,10 +218,12 @@ export default function OrderDetailPage() {
         name:"RK Fashion House",description:"Complete your RKFashion order",order_id:createData.id,
         retry:{enabled:true},
         handler:async(response:any)=>{
-          const verifyRes=await fetch(base+"/api/orders/razorpay/verify",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({...response,orderId:order._id})});
-          const verifyData=await verifyRes.json();
-          if(!verifyRes.ok||verifyData.success!==true||verifyData.paymentStatus!=="PAID")throw new Error(verifyData.message||"Payment is not confirmed yet");
-          await refreshOrder();
+          try{
+            const verifyRes=await fetch(base+"/api/orders/razorpay/verify",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({...response,orderId:order._id})});
+            const verifyData=await verifyRes.json();
+            if(!verifyRes.ok||verifyData.success!==true||verifyData.paymentStatus!=="PAID")throw new Error(verifyData.message||"Payment is not confirmed yet");
+            await refreshOrder();
+          }catch(err:any){setError(err.message||"Payment verification pending. Refresh order status before retrying.");}
         },
         modal:{ondismiss:()=>{void refreshOrder();}},
         theme:{color:"#111111"}
