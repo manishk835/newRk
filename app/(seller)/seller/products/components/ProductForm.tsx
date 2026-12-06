@@ -83,7 +83,7 @@ export default function ProductForm({
       category: "fashion",
       subCategory: "",
       price: 0,
-      originalPrice: 0,
+      originalPrice: undefined,
       discountPercent: 0,
       description: "",
       features: "",
@@ -306,8 +306,8 @@ export default function ProductForm({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div><label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">MRP / Original price (₹)</label><input type="number" min="0" value={product.originalPrice || ""} onChange={e => setProduct({ ...product, originalPrice: Number(e.target.value) })} className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-xl" /></div>
-              <div><label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">Discount (%)</label><input type="number" min="0" max="100" value={product.discountPercent || ""} onChange={e => setProduct({ ...product, discountPercent: Number(e.target.value) })} className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-xl" /></div>
+              <div><label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">MRP / Original price (₹)</label><input type="number" min="0" value={product.originalPrice || ""} onChange={e => setProduct({ ...product, originalPrice: e.target.value ? Number(e.target.value) : undefined })} className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-xl" /></div>
+              <div><label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">Discount (%)</label><input type="number" min="0" max="100" value={product.discountPercent || ""} readOnly className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-xl" /></div>
             </div>
 
             {/* FEATURES */}
