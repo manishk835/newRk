@@ -47,6 +47,7 @@ export default function CheckoutPage() {
   const [couponCode,setCouponCode]=useState("");
   const [discount,setDiscount]=useState(0);
   const [couponMessage,setCouponMessage]=useState("");
+  const [orderLocked,setOrderLocked]=useState(false);
   const checkoutKey=useRef<string>("");
 
   /* ================= ADD ADDRESS STATE ================= */
@@ -509,6 +510,7 @@ export default function CheckoutPage() {
       setError("");
 
       const order = await createOrderInDB();
+      setOrderLocked(true);
 
       if (paymentMethod === "COD") {
 
@@ -557,6 +559,7 @@ export default function CheckoutPage() {
               </h2>
 
               <button
+                disabled={orderLocked}
                 onClick={() =>
                   setShowAddressForm(true)
                 }
@@ -580,6 +583,7 @@ export default function CheckoutPage() {
 
                 <input
                   type="radio"
+                  disabled={orderLocked}
                   checked={
                     selectedAddress?._id === addr._id
                   }
@@ -626,6 +630,7 @@ export default function CheckoutPage() {
 
               <input
                 type="radio"
+                disabled={orderLocked}
                 checked={
                   paymentMethod === "COD"
                 }
@@ -642,6 +647,7 @@ export default function CheckoutPage() {
 
               <input
                 type="radio"
+                disabled={orderLocked}
                 checked={
                   paymentMethod === "RAZORPAY"
                 }
@@ -693,8 +699,8 @@ export default function CheckoutPage() {
           <div className="mt-5 space-y-2">
             <label className="text-sm font-medium text-black dark:text-white">Coupon code</label>
             <div className="flex gap-2">
-              <input value={couponInput} onChange={e=>setCouponInput(e.target.value.toUpperCase())} disabled={!!couponCode} placeholder="Enter coupon" className="min-w-0 flex-1 rounded-lg border border-gray-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"/>
-              {couponCode?<button onClick={removeCoupon} className="rounded-lg border px-3 py-2 text-sm">Remove</button>:<button onClick={applyCoupon} className="rounded-lg bg-black px-3 py-2 text-sm text-white dark:bg-white dark:text-black">Apply</button>}
+              <input value={couponInput} onChange={e=>setCouponInput(e.target.value.toUpperCase())} disabled={!!couponCode||orderLocked} placeholder="Enter coupon" className="min-w-0 flex-1 rounded-lg border border-gray-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"/>
+              {couponCode?<button disabled={orderLocked} onClick={removeCoupon} className="rounded-lg border px-3 py-2 text-sm">Remove</button>:<button disabled={orderLocked} onClick={applyCoupon} className="rounded-lg bg-black px-3 py-2 text-sm text-white dark:bg-white dark:text-black">Apply</button>}
             </div>
             {couponMessage&&<p className={couponCode?"text-xs text-green-700":"text-xs text-gray-500"}>{couponMessage}</p>}
           </div>
@@ -740,6 +746,8 @@ export default function CheckoutPage() {
 
           </div>
 
+          {orderLocked&&paymentMethod==="RAZORPAY"&&<p className="mb-3 text-xs text-amber-700 dark:text-amber-400">Order created. Keep the same payment method and complete payment, or use Pay now from your order details if you close checkout.</p>}
+
           {error && (
             <p className="text-red-600 text-sm mb-4">
               {error}
@@ -762,7 +770,7 @@ export default function CheckoutPage() {
 
       {/* ADDRESS MODAL */}
 
-      {showAddressForm && (
+      {showAddressForm && !orderLocked && (
 
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
 
