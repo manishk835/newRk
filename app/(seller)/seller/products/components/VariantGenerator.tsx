@@ -178,6 +178,8 @@ export default function VariantGenerator({
         validAttrs
       );
 
+    const skuPrefix = String(product.name || "ITEM").replace(/[^a-z0-9]/gi, "").slice(0, 8).toUpperCase() || "ITEM";
+
     const variants =
       combos.map(
         (
