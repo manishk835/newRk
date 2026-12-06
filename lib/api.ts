@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/api/client";
 // lib/api.ts
 import { Product } from "@/components/ui/product/product.types";
 
@@ -35,6 +36,7 @@ throw new Error(message);
 
 export async function loginUser(data: {
   phone: string;
+  email: string;
   password: string;
 }) {
   const res = await fetch(`${BASE_URL}/api/auth/login`, {
@@ -226,7 +228,7 @@ export async function fetchProductsByCategory(
 ====================================================== */
 
 export async function createOrder(payload: any) {
-  const res = await fetch(`${BASE_URL}/api/admin/orders`, {
+  const res = await fetch(`${BASE_URL}/api/orders`, {
     method: "POST",
     credentials: "include", // 🔥 important for auth
     headers: {
@@ -239,7 +241,7 @@ export async function createOrder(payload: any) {
 }
 
 export async function fetchUserOrders() {
-  const res = await fetch(`${BASE_URL}/api/admin/orders/my`, {
+  const res = await fetch(`${BASE_URL}/api/orders/my`, {
     credentials: "include",
     cache: "no-store",
   });
