@@ -26,6 +26,8 @@ export default function RegisterPage() {
   const [phone, setPhone] =
     useState("");
 
+  const [email, setEmail] = useState("");
+
   const [name, setName] =
     useState("");
 
@@ -164,7 +166,12 @@ export default function RegisterPage() {
         );
       }
 
-      /* EMAIL */\n      if (!/^\\S+@\\S+\\.\\S+$/.test(email.trim())) {\n        return setError("Enter a valid email address");\n      }\n\n      /* NAME */
+      /* EMAIL */
+      if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+        return setError("Enter a valid email address");
+      }
+
+      /* NAME */
       if (
         !name.trim() ||
         name.length < 3
@@ -178,7 +185,7 @@ export default function RegisterPage() {
       /* PASSWORD */
       if (
         password.length <
-        6
+        8
       ) {
 
         return setError(
@@ -210,6 +217,8 @@ export default function RegisterPage() {
                     name.trim(),
 
                   phone,
+
+                  email: email.trim().toLowerCase(),
 
                   password,
                 }
@@ -399,6 +408,15 @@ export default function RegisterPage() {
               placeholder="Enter your email address"
               className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-2xl outline-none focus:ring-2 focus:ring-[#F5A623]"
             />
+          </div>
+
+          {/* EMAIL */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-black dark:text-white">Email Address</label>
+            <input type="email" autoComplete="email" required value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email address"
+              className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-2xl outline-none focus:ring-2 focus:ring-[#F5A623]" />
           </div>
 
           {/* NAME */}
