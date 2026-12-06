@@ -505,7 +505,9 @@ export default function CheckoutPage() {
       return;
     }
 
-    if(paymentMethod==="RAZORPAY"&&!razorpayEnabled){setError("Razorpay test mode is not configured yet. Please use Cash on Delivery.");return;}\n\n    if (!selectedAddress) {
+    if(paymentMethod==="RAZORPAY"&&!razorpayEnabled){setError("Razorpay test mode is not configured yet. Please use Cash on Delivery.");return;}
+
+    if (!selectedAddress) {
       setError(
         "Please select delivery address"
       );
@@ -656,7 +658,7 @@ export default function CheckoutPage() {
 
               <input
                 type="radio"
-                disabled={orderLocked}
+                disabled={orderLocked||!razorpayEnabled}
                 checked={
                   paymentMethod === "RAZORPAY"
                 }
@@ -668,7 +670,8 @@ export default function CheckoutPage() {
               Razorpay — UPI, Cards, Net Banking & Wallets
 
             </label>
-            {paymentMethod==="RAZORPAY"&&<p className="ml-7 text-xs text-amber-700 dark:text-amber-400">Test mode only. Available payment methods are shown securely in Razorpay Checkout. Live payments are disabled.</p>}\n            {!razorpayEnabled&&<p className="ml-7 text-xs text-gray-500">Razorpay test credentials and webhook secret are not configured. Cash on Delivery is available.</p>}
+            {paymentMethod==="RAZORPAY"&&<p className="ml-7 text-xs text-amber-700 dark:text-amber-400">Test mode only. Available payment methods are shown securely in Razorpay Checkout. Live payments are disabled.</p>}
+            {!razorpayEnabled&&<p className="ml-7 text-xs text-gray-500">Razorpay test credentials and webhook secret are not configured. Cash on Delivery is available.</p>}
 
           </div>
 
