@@ -22,6 +22,10 @@ type Props = {
     name?: string;
     category?: string;
     price?: number;
+    subCategory?: string;
+    description?: string;
+    images?: any[];
+    variants?: any[];
   };
 };
 
@@ -37,7 +41,11 @@ export default function ProductActions({
   const isReady =
     product?.name &&
     product?.category &&
-    product?.price;
+    product?.price &&
+    product?.subCategory &&
+    product?.description?.trim() &&
+    product?.images?.length &&
+    product?.variants?.length;
 
   return (
     <Card className="border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm transition-colors duration-300">
