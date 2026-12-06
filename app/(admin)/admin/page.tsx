@@ -248,56 +248,15 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* KPI */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5">
-
-        <StatCard
-          title="Orders"
-          value={
-            data.totalOrders
-          }
-          icon="📦"
-        />
-
-        <StatCard
-          title="Revenue"
-          value={formatCurrency(
-            data.totalRevenue
-          )}
-          icon="💰"
-        />
-
-        <StatCard
-          title="Users"
-          value={
-            data.totalUsers
-          }
-          icon="👥"
-        />
-
-        <StatCard
-          title="Sellers"
-          value={
-            data.totalSellers
-          }
-          icon="🏪"
-        />
-
-        <StatCard
-          title="Pending Sellers"
-          value={
-            data.pendingSellers
-          }
-          icon="⏳"
-        />
-
-        <StatCard
-          title="Pending Orders"
-          value={
-            data.pendingOrders
-          }
-          icon="🚚"
-        />
-
+      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-4">
+        <StatCard title="Total Sales" value={formatCurrency(data.totalRevenue)} icon="💰" />
+        <StatCard title="Orders" value={data.totalOrders} icon="📦" />
+        <StatCard title="Customers" value={data.totalCustomers ?? data.totalUsers} icon="👥" />
+        <StatCard title="Sellers" value={data.totalSellers} icon="🏪" />
+        <StatCard title="Products" value={data.totalProducts || 0} icon="🛍️" />
+        <StatCard title="Pending Orders" value={data.pendingOrders} icon="🚚" />
+        <StatCard title="Seller Applications" value={data.pendingSellers} icon="⏳" />
+        <StatCard title="Pending Products" value={data.pendingProducts || 0} icon="📝" />
       </div>
 
       {/* QUICK ACTIONS */}
@@ -338,7 +297,7 @@ export default function AdminDashboardPage() {
         <div className="flex items-center justify-between mb-5">
 
           <h2 className="text-lg font-semibold text-black dark:text-white">
-            Orders Trend
+            Revenue Trend
           </h2>
 
           <span className="text-xs text-gray-500 dark:text-gray-400">
@@ -375,7 +334,7 @@ export default function AdminDashboardPage() {
 
                 <Area
                   type="monotone"
-                  dataKey="orders"
+                  dataKey="revenue"
                   stroke="#6366f1"
                   fill="#6366f1"
                   fillOpacity={
