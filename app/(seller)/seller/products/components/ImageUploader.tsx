@@ -61,7 +61,7 @@ export default function ImageUploader({
 
       const res =
         await apiFetch(
-          "/upload",
+          "/seller/upload",
           {
             method: "POST",
             body: formData,
