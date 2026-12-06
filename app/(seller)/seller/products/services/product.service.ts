@@ -29,7 +29,7 @@ export const getMyProducts = async () => {
 export const getProductById = (id: string) =>
   apiFetch(`/seller/products/${id}`);
 
-export const updateProduct = (id: string, data: Product) =>
+export const updateProduct = (id: string, data: any) =>
   apiFetch(`/seller/products/${id}`, { method: "PUT", body: JSON.stringify(data) });
 
 export const deleteProduct = (id: string) =>
