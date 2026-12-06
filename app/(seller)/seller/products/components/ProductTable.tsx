@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { apiFetch } from "@/lib/api/client";
 
 import { Product } from "../types/product";
 
@@ -24,7 +26,7 @@ export default function ProductTable({
   /* ================= FILTER ================= */
 
   const filtered =
-    products.filter((p) =>
+    products.filter((p) => !deletedIds.includes(String(p._id)) &&
       p.name
         ?.toLowerCase()
         .includes(
@@ -96,7 +98,7 @@ export default function ProductTable({
                 <tr>
 
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="text-center p-10 text-gray-500 dark:text-gray-400"
                   >
                     No products found
