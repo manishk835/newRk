@@ -67,7 +67,7 @@ export default function useSellerAuth() {
         }
 
         if (
-          u.sellerStatus !== "approved"
+          u.role !== "seller" || u.sellerStatus !== "approved"
         ) {
           router.replace(
             "/for-vendors"
