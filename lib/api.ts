@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/api/client";
 // lib/api.ts
 import { Product } from "@/components/ui/product/product.types";
 
@@ -34,7 +35,7 @@ throw new Error(message);
 
 
 export async function loginUser(data: {
-  phone: string;
+  identifier: string;
   password: string;
 }) {
   const res = await fetch(`${BASE_URL}/api/auth/login`, {
@@ -52,6 +53,7 @@ export async function loginUser(data: {
 export async function registerUser(data: {
   name: string;
   phone: string;
+  email: string;
   password: string;
 }) {
   const res = await fetch(`${BASE_URL}/api/auth/register`, {
@@ -142,6 +144,13 @@ export async function fetchProductBySlug(
   }
 }
 
+export type SearchPageResult = { products: Product[]; total: number; pagination: { page: number; limit: number; totalPages: number } };
+export async function searchProductsPage(query: string, page = 1): Promise<SearchPageResult> {
+  const params = new URLSearchParams({ q: query, page: String(page), limit: "24" });
+  const res = await fetch(`${BASE_URL}/api/products/search?${params.toString()}`, { cache: "no-store" });
+  const data = await handleResponse<any>(res);
+  return { products: Array.isArray(data) ? data : data?.products || [], total: Number(data?.total ?? data?.products?.length ?? 0), pagination: data?.pagination || { page, limit: 24, totalPages: 0 } };
+}
 export async function searchProducts(
   query: string
 ): Promise<Product[]> {
@@ -219,25 +228,14 @@ export async function fetchProductsByCategory(
 ====================================================== */
 
 export async function createOrder(payload: any) {
-  const res = await fetch(`${BASE_URL}/api/admin/orders`, {
+  return apiFetch("/orders", {
     method: "POST",
-    credentials: "include", // 🔥 important for auth
-    headers: {
-      "Content-Type": "application/json",
-    },
     body: JSON.stringify(payload),
   });
-
-  return handleResponse(res);
 }
 
 export async function fetchUserOrders() {
-  const res = await fetch(`${BASE_URL}/api/admin/orders/my`, {
-    credentials: "include",
-    cache: "no-store",
-  });
-
-  return handleResponse(res);
+  return apiFetch("/orders/my", { cache: "no-store" });
 }
 
 /* ======================================================

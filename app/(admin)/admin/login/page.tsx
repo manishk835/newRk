@@ -67,9 +67,9 @@ export default function AdminLoginPage() {
 
       if (
         form.password.length <
-        6
+        8
       ) {
-        return "Password must be at least 6 characters";
+        return "Password must be at least 8 characters";
       }
 
       return "";
@@ -117,36 +117,25 @@ export default function AdminLoginPage() {
           true
         );
 
-        const res =
-          await fetch(
-            `${API_URL}/api/admin/login`,
-            {
-              method:
-                "POST",
+        const csrfResponse = await fetch(
+          `${API_URL}/api/auth/csrf`,
+          { credentials: "include", cache: "no-store" }
+        );
+        const csrfData = await csrfResponse.json();
 
-              credentials:
-                "include",
-
-              headers: {
-                "Content-Type":
-                  "application/json",
-              },
-
-              body: JSON.stringify(
-                {
-                  email:
-                    form.email,
-
-                  password:
-                    form.password,
-
-                  otp:
-                    form.otp ||
-                    undefined,
-                }
-              ),
-            }
-          );
+        const res = await fetch(`${API_URL}/api/admin/login`, {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfData.csrfToken,
+          },
+          body: JSON.stringify({
+            email: form.email.trim().toLowerCase(),
+            password: form.password,
+            otp: form.otp || undefined,
+          }),
+        });
 
         const data =
           await res.json();
@@ -297,6 +286,24 @@ export default function AdminLoginPage() {
               className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-2xl outline-none focus:ring-2 focus:ring-black dark:focus:ring-white"
             />
 
+          </div>
+
+          {/* AUTHENTICATOR CODE — required when Super Admin 2FA is enabled */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-black dark:text-white">
+              Authenticator code (if enabled)
+            </label>
+            <input
+              type="text"
+              name="otp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={form.otp}
+              onChange={handleChange}
+              placeholder="6-digit code"
+              className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-2xl outline-none focus:ring-2 focus:ring-black dark:focus:ring-white"
+            />
           </div>
 
           {/* OPTIONAL OTP */}

@@ -149,6 +149,12 @@ export default function AdminLayout({
     },
 
     {
+      href: "/admin/control-center",
+      label: "Control Center",
+      icon: ShieldCheck,
+    },
+
+    {
       href:
         "/admin/orders",
       label: "Orders",

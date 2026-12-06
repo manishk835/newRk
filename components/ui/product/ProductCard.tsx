@@ -1,92 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { Product } from "./product.types";
+import Image from "next/image";
+import { Heart } from "lucide-react";
+import { useWishlist } from "@/app/hooks/useWishlist";
+import type { Product } from "./product.types";
 
-type Props = {
-  product: Product;
-};
-
-export default function ProductCard({ product }: Props) {
-  const hasDiscount =
-    product.originalPrice &&
-    product.originalPrice > product.price;
-
-  const discountPercent =
-    hasDiscount && product.originalPrice
-      ? Math.round(
-          ((product.originalPrice - product.price) /
-            product.originalPrice) *
-            100
-        )
-      : null;
-      
-      let imageUrl =
-      product.thumbnail ||
-      product.images?.[0]?.url ||
-      "/placeholder.png";
-    
-    if (imageUrl.includes("images.unsplash.com") && !imageUrl.includes("?")) {
-      imageUrl += "?q=80&w=1200&auto=format&fit=crop";
-    }
-    
+export default function ProductCard({ product }: { product: Product }) {
+  const { wishlist, toggleWishlist } = useWishlist();
+  const image = product.thumbnail || product.images?.[0]?.url || "";
+  const isSaved = wishlist.includes(product._id);
+  const discount = product.originalPrice && product.originalPrice > product.price
+    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+    : product.discountPercent || 0;
 
   return (
-    <Link
-      href={`/product/${product.slug}`}
-      className="
-        block bg-white rounded-lg
-        overflow-hidden
-        shadow-sm hover:shadow-md
-        transition
-      "
-    >
-      {/* IMAGE */}
-      <div className="relative aspect-4/4 bg-gray-100">
-        <img
-          src={imageUrl}
-          alt={product.title}
-          className="w-full h-full object-cover"
-        />
-
-        {discountPercent && (
-          <span className="absolute top-2 left-2 bg-red-600 text-white text-[11px] px-2 py-1 rounded">
-            {discountPercent}% OFF
-          </span>
-        )}
-
-        {product.isNewArrival && (
-          <span className="absolute top-2 right-2 bg-black text-white text-[11px] px-2 py-1 rounded">
-            NEW
-          </span>
-        )}
+    <article className="group min-w-0">
+      <div className="relative aspect-[3/4] overflow-hidden bg-[#eeeae3]">
+        <Link href={"/product/" + product.slug} aria-label={"View " + product.title}>
+          {image ? <Image src={image} alt={product.title} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" unoptimized className="object-cover transition duration-700 group-hover:scale-[1.04]" /> : <div className="flex h-full items-center justify-center text-xs text-[#8c857a]">Image unavailable</div>}
+        </Link>
+        {discount > 0 && <span className="absolute left-2 top-2 bg-[#282621] px-2 py-1 text-[9px] tracking-wide text-white">{discount}% OFF</span>}
+        <button type="button" onClick={() => void toggleWishlist(product._id)} aria-label={isSaved ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#fbfaf8]/90 text-[#34312b] shadow-sm transition hover:bg-white">
+          <Heart size={17} fill={isSaved ? "currentColor" : "none"} />
+        </button>
       </div>
-
-      {/* INFO */}
-      <div className="p-3">
-        {product.brand && (
-          <p className="text-[11px] text-gray-500 uppercase mb-1">
-            {product.brand}
-          </p>
-        )}
-
-        <h3 className="text-sm font-medium text-gray-800 line-clamp-2 leading-snug">
-          {product.title}
-        </h3>
-
-        {/* PRICE */}
-        <div className="flex items-center gap-2 mt-2">
-          <span className="text-base font-bold text-black">
-            ₹{product.price}
-          </span>
-
-          {hasDiscount && (
-            <span className="text-xs text-gray-500 line-through">
-              ₹{product.originalPrice}
-            </span>
-          )}
+      <div className="pt-3">
+        {product.brand && <p className="mb-1 text-[9px] font-semibold uppercase tracking-[.16em] text-[#8e806d]">{product.brand}</p>}
+        <Link href={"/product/" + product.slug} className="line-clamp-2 text-xs leading-5 text-[#35322c] transition hover:text-[#9a7950] sm:text-sm">{product.title}</Link>
+        <div className="mt-2 flex flex-wrap items-baseline gap-2">
+          <span className="text-sm font-semibold text-[#24221e]">₹{product.price.toLocaleString("en-IN")}</span>
+          {product.originalPrice && product.originalPrice > product.price && <span className="text-[11px] text-[#938c81] line-through">₹{product.originalPrice.toLocaleString("en-IN")}</span>}
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

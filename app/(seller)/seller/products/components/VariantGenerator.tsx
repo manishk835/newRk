@@ -178,6 +178,8 @@ export default function VariantGenerator({
         validAttrs
       );
 
+    const skuPrefix = (String(product.name || "ITEM").replace(/[^a-z0-9]/gi, "").slice(0, 8).toUpperCase() || "ITEM") + "-" + Date.now().toString(36).slice(-5).toUpperCase();
+
     const variants =
       combos.map(
         (
@@ -198,14 +200,9 @@ export default function VariantGenerator({
 
             stock: 0,
 
-            sku: name
-              .replace(
-                /\s+/g,
-                "-"
-              )
-              .toUpperCase(),
+            sku: `${skuPrefix}-${name.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toUpperCase()}`,
 
-            priceOverride: 0,
+            priceOverride: undefined,
           };
         }
       );

@@ -24,6 +24,11 @@ type DashboardStats = {
   lowStockProducts: number;
   totalRevenue: number;
   monthlyRevenue: number;
+  totalCommission?: number;
+  totalEarnings?: number;
+  monthlyCommission?: number;
+  monthlyEarnings?: number;
+  store?: { storeName?: string };
   walletBalance: number;
   recentOrders?: any[];
 };
@@ -101,7 +106,7 @@ export default function SellerDashboard() {
       <div className="flex justify-between items-center">
 
         <h1 className="text-2xl font-bold text-black dark:text-white">
-          Dashboard Overview
+          {stats.store?.storeName ? `${stats.store.storeName} · Dashboard` : "Dashboard Overview"}
         </h1>
 
         <Link
@@ -152,6 +157,19 @@ export default function SellerDashboard() {
           icon={IndianRupee}
           title="Monthly"
           value={`₹${stats.monthlyRevenue}`}
+        />
+
+        <StatCard
+          icon={IndianRupee}
+          title="Marketplace Commission"
+          value={`₹${(stats.totalCommission || 0).toLocaleString("en-IN")}`}
+        />
+
+        <StatCard
+          icon={Wallet}
+          title="Net Seller Earnings"
+          value={`₹${(stats.totalEarnings || 0).toLocaleString("en-IN")}`}
+          highlight
         />
 
         <StatCard

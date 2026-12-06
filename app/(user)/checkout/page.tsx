@@ -4,7 +4,7 @@
 
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/features/cart/CartContext";
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -43,6 +43,13 @@ export default function CheckoutPage() {
     useState<"COD" | "RAZORPAY">("COD");
 
   const [error, setError] = useState("");
+  const [couponInput,setCouponInput]=useState("");
+  const [couponCode,setCouponCode]=useState("");
+  const [discount,setDiscount]=useState(0);
+  const [couponMessage,setCouponMessage]=useState("");
+  const [orderLocked,setOrderLocked]=useState(false);
+  const [razorpayEnabled,setRazorpayEnabled]=useState(false);
+  const checkoutKey=useRef<string>("");
 
   /* ================= ADD ADDRESS STATE ================= */
 
@@ -85,6 +92,14 @@ export default function CheckoutPage() {
       router.replace("/login?redirect=/checkout");
     }
   }, [user, authLoading, router]);
+
+  useEffect(()=>{
+    if(!user)return;
+    fetch(process.env.NEXT_PUBLIC_API_URL+"/api/orders/razorpay/config",{credentials:"include",cache:"no-store"})
+      .then(response=>response.ok?response.json():null)
+      .then(data=>setRazorpayEnabled(data?.razorpayEnabled===true))
+      .catch(()=>setRazorpayEnabled(false));
+  },[user]);
 
   /* ======================================================
      EMPTY CART GUARD
@@ -233,8 +248,7 @@ export default function CheckoutPage() {
   const deliveryFee =
     subtotal >= 999 ? 0 : 49;
 
-  const totalAmount =
-    subtotal + deliveryFee;
+  const totalAmount = Math.max(0,subtotal + deliveryFee - discount);
 
   /* ======================================================
      CREATE ORDER
@@ -249,6 +263,7 @@ export default function CheckoutPage() {
 
         headers: {
           "Content-Type": "application/json",
+          "Idempotency-Key": checkoutKey.current || (checkoutKey.current=crypto.randomUUID()),
         },
 
         credentials: "include",
@@ -269,6 +284,7 @@ export default function CheckoutPage() {
           })),
 
           paymentMethod,
+          couponCode: couponCode || undefined,
         }),
       }
     );
@@ -292,6 +308,15 @@ export default function CheckoutPage() {
     orderId: string
   ) => {
     try {
+      if(!window.Razorpay){
+        await new Promise<void>((resolve,reject)=>{
+          const script=document.createElement("script");
+          script.src="https://checkout.razorpay.com/v1/checkout.js";
+          script.onload=()=>resolve();
+          script.onerror=()=>reject(new Error("Unable to load Razorpay Checkout"));
+          document.body.appendChild(script);
+        });
+      }
       const rpRes = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/orders/razorpay/create`,
         {
@@ -376,7 +401,7 @@ export default function CheckoutPage() {
         
             const verifyData = await verifyRes.json().catch(() => ({}));
         
-            if (!verifyRes.ok) {
+            if (!verifyRes.ok || verifyData.success !== true || verifyData.paymentStatus !== "PAID") {
               throw new Error(
                 verifyData?.message || "Payment verification failed"
               );
@@ -427,13 +452,8 @@ export default function CheckoutPage() {
 
   const clearOrderedItems = () => {
 
-    const remaining = state.items.filter(
-      (item) =>
-        !selectedCart.find(
-          (sc: any) =>
-            sc.product._id === item.product._id
-        )
-    );
+    const selectedKeys=new Set(selectedCart.map((sc:any)=>sc.product._id+":"+sc.variant?.sku));
+    const remaining = state.items.filter(item=>!selectedKeys.has(item.product._id+":"+item.variant?.sku));
 
     dispatch({
       type: "SET_CART",
@@ -443,6 +463,18 @@ export default function CheckoutPage() {
     sessionStorage.removeItem("selectedCart");
   };
 
+  const applyCoupon=async()=>{
+    const code=couponInput.trim().toUpperCase();
+    if(!code){setCouponMessage("Enter a coupon code");return;}
+    try{
+      setCouponMessage("Checking coupon...");
+      const response=await fetch(process.env.NEXT_PUBLIC_API_URL+"/api/coupons/validate",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({code,orderAmount:subtotal})});
+      const data=await response.json();
+      if(!response.ok||!data.valid)throw new Error(data.message||"Coupon is not valid");
+      setCouponCode(code);setDiscount(Number(data.discount)||0);setCouponMessage("Coupon applied. Final discount is recalculated securely by the server.");
+    }catch(err:any){setCouponCode("");setDiscount(0);setCouponMessage(err.message||"Unable to apply coupon");}
+  };
+  const removeCoupon=()=>{setCouponCode("");setDiscount(0);setCouponInput("");setCouponMessage("Coupon removed");};
   /* ======================================================
      PLACE ORDER
   ====================================================== */
@@ -473,6 +505,8 @@ export default function CheckoutPage() {
       return;
     }
 
+    if(paymentMethod==="RAZORPAY"&&!razorpayEnabled){setError("Razorpay test mode is not configured yet. Please use Cash on Delivery.");return;}
+
     if (!selectedAddress) {
       setError(
         "Please select delivery address"
@@ -487,6 +521,7 @@ export default function CheckoutPage() {
       setError("");
 
       const order = await createOrderInDB();
+      setOrderLocked(true);
 
       if (paymentMethod === "COD") {
 
@@ -535,6 +570,7 @@ export default function CheckoutPage() {
               </h2>
 
               <button
+                disabled={orderLocked}
                 onClick={() =>
                   setShowAddressForm(true)
                 }
@@ -558,6 +594,7 @@ export default function CheckoutPage() {
 
                 <input
                   type="radio"
+                  disabled={orderLocked}
                   checked={
                     selectedAddress?._id === addr._id
                   }
@@ -604,6 +641,7 @@ export default function CheckoutPage() {
 
               <input
                 type="radio"
+                disabled={orderLocked}
                 checked={
                   paymentMethod === "COD"
                 }
@@ -620,6 +658,7 @@ export default function CheckoutPage() {
 
               <input
                 type="radio"
+                disabled={orderLocked||!razorpayEnabled}
                 checked={
                   paymentMethod === "RAZORPAY"
                 }
@@ -628,9 +667,11 @@ export default function CheckoutPage() {
                 }
               />
 
-              UPI / Card (Razorpay)
+              Razorpay — UPI, Cards, Net Banking & Wallets
 
             </label>
+            {paymentMethod==="RAZORPAY"&&<p className="ml-7 text-xs text-amber-700 dark:text-amber-400">Test mode only. Available payment methods are shown securely in Razorpay Checkout. Live payments are disabled.</p>}
+            {!razorpayEnabled&&<p className="ml-7 text-xs text-gray-500">Razorpay test credentials and webhook secret are not configured. Cash on Delivery is available.</p>}
 
           </div>
 
@@ -667,6 +708,14 @@ export default function CheckoutPage() {
 
           ))}
 
+          <div className="mt-5 space-y-2">
+            <label className="text-sm font-medium text-black dark:text-white">Coupon code</label>
+            <div className="flex gap-2">
+              <input value={couponInput} onChange={e=>setCouponInput(e.target.value.toUpperCase())} disabled={!!couponCode||orderLocked} placeholder="Enter coupon" className="min-w-0 flex-1 rounded-lg border border-gray-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"/>
+              {couponCode?<button disabled={orderLocked} onClick={removeCoupon} className="rounded-lg border px-3 py-2 text-sm">Remove</button>:<button disabled={orderLocked} onClick={applyCoupon} className="rounded-lg bg-black px-3 py-2 text-sm text-white dark:bg-white dark:text-black">Apply</button>}
+            </div>
+            {couponMessage&&<p className={couponCode?"text-xs text-green-700":"text-xs text-gray-500"}>{couponMessage}</p>}
+          </div>
           <hr className="my-4 border-gray-200 dark:border-zinc-700" />
 
           <div className="flex justify-between mb-2">
@@ -695,6 +744,8 @@ export default function CheckoutPage() {
 
           </div>
 
+          {discount>0&&<div className="flex justify-between mb-2 text-green-700"><span>Coupon discount</span><span>-₹{discount}</span></div>}
+
           <div className="flex justify-between text-lg font-semibold mb-6">
 
             <span className="text-black dark:text-white">
@@ -706,6 +757,8 @@ export default function CheckoutPage() {
             </span>
 
           </div>
+
+          {orderLocked&&paymentMethod==="RAZORPAY"&&<p className="mb-3 text-xs text-amber-700 dark:text-amber-400">Order created. Keep the same payment method and complete payment, or use Pay now from your order details if you close checkout.</p>}
 
           {error && (
             <p className="text-red-600 text-sm mb-4">
@@ -729,7 +782,7 @@ export default function CheckoutPage() {
 
       {/* ADDRESS MODAL */}
 
-      {showAddressForm && (
+      {showAddressForm && !orderLocked && (
 
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
 

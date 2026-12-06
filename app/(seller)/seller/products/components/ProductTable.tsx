@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { apiFetch } from "@/lib/api/client";
 
 import { Product } from "../types/product";
 
@@ -21,10 +23,13 @@ export default function ProductTable({
   const [search, setSearch] =
     useState("");
 
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
   /* ================= FILTER ================= */
 
   const filtered =
-    products.filter((p) =>
+    products.filter((p) => !deletedIds.includes(String(p._id)) &&
       p.name
         ?.toLowerCase()
         .includes(
@@ -82,6 +87,7 @@ export default function ProductTable({
                 <th className="p-4 text-center font-medium">
                   Status
                 </th>
+                <th className="p-4 text-center font-medium">Actions</th>
 
               </tr>
 
@@ -96,7 +102,7 @@ export default function ProductTable({
                 <tr>
 
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="text-center p-10 text-gray-500 dark:text-gray-400"
                   >
                     No products found
@@ -215,6 +221,12 @@ export default function ProductTable({
                           : "Pending"}
                       </span>
 
+                    </td>
+                    <td className="p-4 text-center">
+                      <div className="flex justify-center gap-3">
+                        <Link href={`/seller/products/${p._id}/edit`} className="text-blue-600 hover:underline">Edit</Link>
+                        <button disabled={busyId===p._id} onClick={async()=>{if(!p._id||!window.confirm("Delete this product listing?"))return;setBusyId(p._id);try{await apiFetch(`/seller/products/${p._id}`,{method:"DELETE"});setDeletedIds(ids=>[...ids,p._id!]);}catch{window.alert("Could not delete product");}finally{setBusyId(null);}}} className="text-red-600 hover:underline disabled:opacity-50">{busyId===p._id?"Deleting…":"Delete"}</button>
+                      </div>
                     </td>
 
                   </tr>

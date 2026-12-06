@@ -15,6 +15,7 @@ import SubCategoryFilter from "@/components/ui/category/SubCategoryFilter";
 import StickyActiveFilters from "@/components/ui/category/StickyActiveFilters";
 import ClearFilters from "@/components/ui/category/ClearFilters";
 import CategorySort from "@/components/ui/category/CategorySort";
+import MobileFilterDrawer from "@/components/ui/category/MobileFilterDrawer";
 
 import { fetchAllProducts } from "@/lib/api";
 import type { Product } from "@/components/ui/product/product.types";
@@ -33,6 +34,7 @@ type SearchParams = {
   maxPrice?: string;
   page?: string;
   filter?: string;
+  category?: string;
 };
 
 type ProductsPageProps = {
@@ -93,6 +95,15 @@ export default async function ProductsPage({
     products = data.products || [];
     filters = data.filters || filters;
     total = data.total || products.length;
+    const sizes = new Set<string>();
+    const colors = new Set<string>();
+    products.forEach((product: any) => (product.variants || []).forEach((variant: any) => {
+      const attrs = variant.attributes || {};
+      if (variant.size || attrs.size) sizes.add(String(variant.size || attrs.size));
+      if (variant.color || attrs.color) colors.add(String(variant.color || attrs.color));
+    }));
+    filters.sizes = Array.from(sizes).map(value => ({ _id: value, count: 0 }));
+    filters.colors = Array.from(colors).map(value => ({ _id: value, count: 0 }));
 
   } catch (err) {
     console.error("Fetch error:", err);
@@ -183,6 +194,15 @@ export default async function ProductsPage({
               ))}
 
             </div>
+
+            <MobileFilterDrawer
+              brands={filters.brands || []}
+              subCategories={filters.subCategories || []}
+              sizes={filters.sizes || []}
+              colors={filters.colors || []}
+              ratings={filters.ratings || []}
+              priceRange={filters.priceRange || { minPrice: 0, maxPrice: 0 }}
+            />
 
             {/* PAGINATION */}
             <Pagination

@@ -18,6 +18,12 @@ import {
   ShoppingCart,
   Wallet,
   LogOut,
+  Store,
+  BarChart3,
+  Warehouse,
+  Star,
+  RotateCcw,
+  Bell,
 } from "lucide-react";
 
 const navItems = [
@@ -45,6 +51,12 @@ const navItems = [
     icon: ShoppingCart,
   },
 
+  { label: "Store profile", href: "/seller/store", icon: Store },
+  { label: "Inventory", href: "/seller/inventory", icon: Warehouse },
+  { label: "Sales reports", href: "/seller/reports", icon: BarChart3 },
+  { label: "Reviews", href: "/seller/reviews", icon: Star },
+  { label: "Returns", href: "/seller/returns", icon: RotateCcw },
+  { label: "Notifications", href: "/seller/notifications", icon: Bell },
   {
     label: "Wallet",
     href: "/seller/wallet",
@@ -126,7 +138,7 @@ export default function SellerSidebar() {
   };
 
   return (
-    <aside className="w-64 bg-white dark:bg-zinc-900 border-r border-gray-200 dark:border-zinc-800 min-h-screen flex flex-col transition-colors duration-300">
+    <aside className="hidden lg:flex w-64 bg-white dark:bg-zinc-900 border-r border-gray-200 dark:border-zinc-800 min-h-screen flex flex-col transition-colors duration-300">
 
       {/* LOGO */}
       <div className="px-6 py-6 border-b border-gray-200 dark:border-zinc-800 text-xl font-bold text-black dark:text-white">

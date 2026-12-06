@@ -1,82 +1,36 @@
 import { apiFetch } from "@/lib/api/client";
 
-/* ================= TYPES ================= */
-
 export type Product = {
   _id?: string;
   name: string;
-  description?: string;
+  title?: string;
+  description: string;
+  shortDescription?: string;
   category: string;
-  subCategory?: string;
+  subCategory: string;
   price: number;
-
-  images?: { url: string; public_id?: string }[];
-  variants?: { name: string; stock: number; sku?: string }[];
-
-  // dynamic
-  size?: string;
-  color?: string;
-
-  weight?: string;
-  unit?: string;
-  expiry?: string;
+  originalPrice?: number;
+  discountPercent?: number;
+  brand?: string;
+  images: { url: string; public_id: string; alt?: string }[];
+  thumbnail?: string;
+  variants: { name: string; attributes: Record<string, string>; stock: number; sku: string; priceOverride?: number }[];
+  attributes?: Record<string, unknown>;
 };
 
-/* ================= CREATE ================= */
-export const createProduct = async (data: Product) => {
-  return apiFetch("/product", {
-    method: "POST",
-    body: JSON.stringify(data),
-  });
-};
+export const createProduct = (data: any) =>
+  apiFetch("/products/seller/create", { method: "POST", body: JSON.stringify(data) });
 
-/* ================= GET ALL (SELLER) ================= */
 export const getMyProducts = async () => {
-  return apiFetch("/product/my");
+  const data = await apiFetch("/seller/products");
+  return { products: Array.isArray(data) ? data : data.items || data.products || [] };
 };
 
-/* ================= GET SINGLE ================= */
-export const getProductById = async (id: string) => {
-  return apiFetch(`/product/${id}`);
-};
+export const getProductById = (id: string) =>
+  apiFetch(`/seller/products/${id}`);
 
-/* ================= UPDATE ================= */
-export const updateProduct = async (id: string, data: Product) => {
-  return apiFetch(`/product/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(data),
-  });
-};
+export const updateProduct = (id: string, data: any) =>
+  apiFetch(`/seller/products/${id}`, { method: "PUT", body: JSON.stringify(data) });
 
-/* ================= DELETE ================= */
-export const deleteProduct = async (id: string) => {
-  return apiFetch(`/product/${id}`, {
-    method: "DELETE",
-  });
-};
-
-// import { apiFetch } from "@/lib/api/client";
-
-// export const getProducts = async () => {
-//     return apiFetch("/product/my");
-// };
-// export const getMyProducts = async () => {
-//     return apiFetch("/product/my");
-// };
-
-// export const getProductById = async (id: string) => {
-//     return apiFetch(`/product/${id}`);
-// };
-
-// export const updateProduct = async (id: string, data: any) => {
-//     return apiFetch(`/product/${id}`, {
-//         method: "PUT",
-//         body: JSON.stringify(data),
-//     });
-// };
-
-// export const deleteProductById = async (id: string) => {
-//     return apiFetch(`/product/${id}`, {
-//         method: "DELETE",
-//     });
-// };
+export const deleteProduct = (id: string) =>
+  apiFetch(`/seller/products/${id}`, { method: "DELETE" });

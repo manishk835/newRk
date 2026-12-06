@@ -1,20 +1,12 @@
-// app/(public)/layout.tsx
+import StorefrontHeader from "@/components/storefront/StorefrontHeader";
+import StorefrontFooter from "@/components/storefront/StorefrontFooter";
 
-import Header from "@/components/layout/header/Header";
-import Footer from "@/components/layout/footer/Footer";
-
-export default function PublicLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <Header />
-      <main className="min-h-screen">
-        {children}
-      </main>
-      <Footer />
+      <StorefrontHeader />
+      <main className="min-h-screen bg-[#fbfaf8] text-[#25231f]">{children}</main>
+      <StorefrontFooter />
     </>
   );
 }

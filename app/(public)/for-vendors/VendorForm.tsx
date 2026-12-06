@@ -14,8 +14,6 @@ const BUSINESS_TYPES = [
   "Accessories",
   "Beauty",
   "Jewelry",
-  "Electronics",
-  "Home Decor",
 ];
 
 /* ================= PAGE ================= */
@@ -91,18 +89,19 @@ export default function VendorForm() {
     try {
       setLoading(true);
 
-      await apiFetch("/vendors/apply", {
+      const slug = form.businessName.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      await apiFetch("/marketplace/seller/apply", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
 
         body: JSON.stringify({
-          businessName: form.businessName.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-          businessType: form.businessType,
-          message: form.message.trim(),
+          storeName: form.businessName.trim(),
+          slug,
+          contactEmail: form.email.trim().toLowerCase(),
+          contactPhone: form.phone.trim(),
+          description: form.message.trim(),
         }),
       });
 

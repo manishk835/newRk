@@ -111,29 +111,26 @@ export default function LoginPage() {
           true
         );
 
+        const csrfResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/auth/csrf`,
+          { credentials: "include", cache: "no-store" }
+        );
+        const csrfData = await csrfResponse.json();
+
         const res =
           await fetch(
             `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
             {
-              method:
-                "POST",
-
+              method: "POST",
               headers: {
-                "Content-Type":
-                  "application/json",
+                "Content-Type": "application/json",
+                "X-CSRF-Token": csrfData.csrfToken,
               },
-
-              credentials:
-                "include",
-
-              body: JSON.stringify(
-                {
-                  identifier:
-                    identifier.trim(),
-
-                  password,
-                }
-              ),
+              credentials: "include",
+              body: JSON.stringify({
+                identifier: identifier.trim(),
+                password,
+              }),
             }
           );
 
@@ -331,6 +328,14 @@ export default function LoginPage() {
             className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white py-3 rounded-2xl font-medium hover:bg-gray-50 dark:hover:bg-zinc-700 transition"
           >
             Create your account
+          </button>
+
+          <button
+            type="button"
+            onClick={() => router.push("/seller-login")}
+            className="w-full mt-3 text-sm text-[#F5A623] hover:underline"
+          >
+            Seller? Sign in to your seller account
           </button>
 
         </div>

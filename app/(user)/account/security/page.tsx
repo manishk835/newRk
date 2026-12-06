@@ -26,7 +26,7 @@ export default function SecurityPage() {
 
   const passwordStrength = () => {
 
-    if (newPassword.length < 6)
+    if (newPassword.length < 8)
       return "Weak";
 
     if (
@@ -41,7 +41,7 @@ export default function SecurityPage() {
 
   const isValid =
     currentPassword.length >= 6 &&
-    newPassword.length >= 6 &&
+    newPassword.length >= 8 &&
     newPassword === confirmPassword;
 
   const handleSubmit = async (

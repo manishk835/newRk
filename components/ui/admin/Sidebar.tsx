@@ -27,11 +27,17 @@ export default function Sidebar() {
 
   const handleLogout = async () => {
     try {
+      const csrfResponse = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/csrf`,
+        { credentials: "include", cache: "no-store" }
+      );
+      const csrfData = await csrfResponse.json();
       await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/admin/logout`,
         {
           method: "POST",
-          credentials: "include", // 🔥 cookie clear hoga
+          credentials: "include",
+          headers: { "X-CSRF-Token": csrfData.csrfToken },
         }
       );
     } catch (err) {

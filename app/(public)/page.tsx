@@ -1,633 +1,122 @@
-// app/(public)/page.tsx
-
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { fetchProducts } from "@/lib/api";
-import WishlistButton from "@/components/ui/WishlistButton";
+import ProductCard from "@/components/ui/product/ProductCard";
 import type { Product } from "@/components/ui/product/product.types";
 
-export const revalidate = 60;
-
 export const metadata: Metadata = {
-  title: "RK Marketplace | Multi Category Shopping",
-  description:
-    "Shop fashion, medical, electronics and more from verified sellers.",
+  title: "RKFashion House | Thoughtful Fashion, Everyday",
+  description: "Discover considered fashion for men, women and kids. Shop clothing, footwear, bags, jewellery and accessories at RKFashion House.",
 };
 
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string | string[] }>;
-}) {
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-  const params = await searchParams;
-
-  const rawCategory = params?.category;
-
-  const category =
-    typeof rawCategory === "string"
-      ? rawCategory.toLowerCase()
-      : Array.isArray(rawCategory)
-      ? rawCategory[0].toLowerCase()
-      : "all";
-
-  /* ================= DATA ================= */
-
-  let featured: Product[] = [];
-  let newArrivals: Product[] = [];
-  let bestSellers: Product[] = [];
-  let categoryProducts: Product[] = [];
-
+async function getProducts(filter: string): Promise<Product[]> {
+  if (!API_URL) return [];
   try {
-    if (category === "all") {
-      [featured, newArrivals, bestSellers] = await Promise.all([
-        fetchProducts({ filter: "featured", limit: 8 }),
-        fetchProducts({ filter: "new", limit: 8 }),
-        fetchProducts({ filter: "best", limit: 8 }),
-      ]);
-    } else {
-      categoryProducts = await fetchProducts({
-        category,
-        limit: 12,
-      });
-    }
-  } catch (error) {
-    console.error("Homepage fetch failed:", error);
+    const response = await fetch(API_URL + "/api/products?filter=" + filter + "&limit=8", { next: { revalidate: 60 } });
+    if (!response.ok) return [];
+    const data = await response.json();
+    const items = Array.isArray(data) ? data : data.products || [];
+    return items.map((item: any) => ({ ...item, _id: item._id || item.id }));
+  } catch {
+    return [];
   }
+}
 
-  /* ================= UI ================= */
+const collections = [
+  { title: "The everyday edit", subtitle: "Easy pieces, considered details", slug: "western-wear", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85" },
+  { title: "Celebration dressing", subtitle: "A little something extraordinary", slug: "ethnic-wear", image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85" },
+  { title: "The finishing touch", subtitle: "Accessories that make it yours", slug: "accessories", image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85" }
+];
+
+const categoryTiles = [
+  ["Men", "men"], ["Women", "women"], ["Kids", "kids"], ["Ethnic wear", "ethnic-wear"],
+  ["Western wear", "western-wear"], ["Footwear", "footwear"], ["Accessories", "accessories"], ["Watches", "watches"]
+];
+
+export default async function HomePage() {
+  const [newArrivals, bestSellers, trending] = await Promise.all([
+    getProducts("new"), getProducts("best"), getProducts("featured")
+  ]);
+  const brands = Array.from(new Set([...newArrivals, ...bestSellers, ...trending].map(p => p.brand).filter(Boolean))).slice(0, 8);
 
   return (
-    <div className="bg-white dark:bg-black transition-colors duration-300">
-
-      {/* ================= HERO ================= */}
-      <section className="pt-32 pb-24 bg-linear-to-b from-gray-50 to-white dark:from-zinc-950 dark:to-black transition-colors duration-300">
-
-        <div className="container mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
-
-          <div>
-            <h1 className="text-5xl md:text-6xl font-extrabold mb-6 leading-tight text-black dark:text-white">
-              {category === "all"
-                ? "Discover Everything in One Place"
-                : `${category.toUpperCase()} Marketplace`}
-            </h1>
-
-            <p className="text-gray-600 dark:text-gray-400 mb-10 text-lg max-w-xl">
-              Shop from verified sellers across multiple categories with fast delivery and secure checkout.
-            </p>
-
-            <Link
-              href={`/products${category !== "all" ? `?category=${category}` : ""}`}
-              className="px-10 py-4 bg-black dark:bg-white text-white dark:text-black rounded-xl font-semibold hover:bg-gray-800 dark:hover:bg-gray-200 transition"
-            >
-              Explore Products
-            </Link>
-          </div>
-
-          <div className="hidden lg:block">
-            <div className="relative h-105 rounded-3xl overflow-hidden shadow-xl">
-              <Image
-                src="/hero-fashion.jpg"
-                alt="Marketplace"
-                fill
-                className="object-cover"
-                priority
-              />
+    <div>
+      <section className="relative isolate min-h-[590px] overflow-hidden bg-[#ded6ca] sm:min-h-[650px]">
+        <Image src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=2200&q=90" alt="Contemporary fashion editorial" fill priority unoptimized className="object-cover object-[center_35%]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#171612]/70 via-[#171612]/25 to-transparent" />
+        <div className="relative mx-auto flex min-h-[590px] max-w-[1440px] items-center px-6 py-20 sm:min-h-[650px] sm:px-10 lg:px-14">
+          <div className="max-w-xl text-white">
+            <p className="mb-5 text-[10px] font-semibold tracking-[.3em] text-[#e3d0b1] sm:text-xs">THE NEW SEASON · 2026</p>
+            <h1 className="font-serif text-5xl leading-[1.08] tracking-[-.035em] sm:text-6xl lg:text-7xl">Wear what<br /><em className="font-normal">moves you.</em></h1>
+            <p className="mt-6 max-w-md text-sm leading-7 text-white/85 sm:text-base">A considered collection of clothing, footwear and finishing touches for every version of you.</p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link href="/products" className="bg-[#f5f1e9] px-7 py-3.5 text-[10px] font-semibold tracking-[.18em] text-[#28251f] transition hover:bg-white">DISCOVER THE EDIT</Link>
+              <Link href="/category/women" className="border border-white/70 px-7 py-3.5 text-[10px] font-semibold tracking-[.18em] text-white transition hover:bg-white/10">SHOP WOMEN</Link>
             </div>
           </div>
+        </div>
+        <div className="absolute bottom-7 right-7 hidden text-[9px] tracking-[.25em] text-white/75 md:block">RK FASHION HOUSE — EST. WITH PURPOSE</div>
+      </section>
 
+      <section className="border-b border-[#e9e5df] bg-[#f2efe9]">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-5 px-6 py-6 text-center sm:grid-cols-4 sm:px-10">
+          {[["01", "CURATED STYLE"], ["02", "FASHION FOR ALL"], ["03", "SECURE CHECKOUT"], ["04", "CUSTOMER FIRST"]].map(([n, label]) => <div key={n}><span className="mr-2 text-[9px] text-[#a28761]">{n}</span><span className="text-[9px] font-semibold tracking-[.16em] text-[#5f5a51]">{label}</span></div>)}
         </div>
       </section>
 
-      <TrustSection />
+      <section className="mx-auto max-w-[1440px] px-6 py-16 sm:px-10 lg:px-14 lg:py-24">
+        <div className="mb-8 flex items-end justify-between"><div><p className="mb-2 text-[9px] font-semibold tracking-[.24em] text-[#9a7950]">FIND YOUR FIT</p><h2 className="font-serif text-3xl sm:text-4xl">Shop by category</h2></div><Link href="/products" className="hidden text-[10px] font-semibold tracking-[.14em] underline underline-offset-4 sm:block">VIEW EVERYTHING</Link></div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          {categoryTiles.map(([name, slug], index) => <Link key={slug} href={"/category/" + slug} className="group flex min-h-24 items-center justify-between border border-[#e8e2d9] bg-white px-4 py-5 transition hover:border-[#b39a77] hover:bg-[#f7f4ef] sm:min-h-28 sm:px-6"><span className="font-serif text-lg sm:text-xl">{name}</span><span className="text-sm text-[#a28761] transition group-hover:translate-x-1">↗</span></Link>)}
+        </div>
+      </section>
 
-      {/* ================= PRODUCTS ================= */}
+      <CollectionBand />
+      <ProductSection title="New arrivals" eyebrow="JUST LANDED" products={newArrivals} href="/products?filter=new" />
+      <section className="bg-[#e9e3d9]">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-8 px-6 py-14 sm:px-10 md:grid-cols-2 lg:px-14 lg:py-20">
+          <div><p className="mb-3 text-[9px] font-semibold tracking-[.25em] text-[#8b704d]">THE OCCASION EDIT</p><h2 className="max-w-md font-serif text-4xl leading-tight sm:text-5xl">Moments worth dressing for.</h2><p className="mt-5 max-w-md text-sm leading-7 text-[#625c52]">From everyday essentials to the pieces you save for something special, find a look that feels like you.</p><Link href="/category/ethnic-wear" className="mt-7 inline-flex border-b border-[#776448] pb-2 text-[10px] font-semibold tracking-[.16em]">EXPLORE THE EDIT ↗</Link></div>
+          <div className="relative aspect-[5/4] overflow-hidden"><Image src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1100&q=85" alt="Indian occasion wear collection" fill unoptimized className="object-cover" /></div>
+        </div>
+      </section>
+      <ProductSection title="Trending now" eyebrow="THE MOST WANTED" products={trending} href="/products?filter=featured" />
+      <ProductSection title="Best sellers" eyebrow="LOVED BY YOU" products={bestSellers} href="/products?filter=best" alternate />
 
-      {category === "all" ? (
-        <>
-          <ProductSection title="Featured Picks" products={featured} />
-          <ProductSection title="New This Week" products={newArrivals} />
-          <ProductSection title="Top Selling Now" products={bestSellers} />
-          <CategoryShowcase />
-        </>
-      ) : (
-        <CategorySection category={category} products={categoryProducts} />
-      )}
+      <section className="mx-auto max-w-[1440px] px-6 py-16 sm:px-10 lg:px-14">
+        <div className="border-y border-[#e8e2d9] py-12 text-center">
+          <p className="mb-3 text-[9px] font-semibold tracking-[.25em] text-[#9a7950]">THE LABEL DIRECTORY</p>
+          <h2 className="font-serif text-3xl">Discover the names behind the look</h2>
+          {brands.length ? <div className="mt-9 flex flex-wrap items-center justify-center gap-x-10 gap-y-5">{brands.map(brand => <Link key={brand} href={"/products?brand=" + encodeURIComponent(brand as string)} className="font-serif text-lg text-[#777067] transition hover:text-[#9a7950]">{brand}</Link>)}</div> : <p className="mt-4 text-sm text-[#817b72]">Explore labels and independent sellers across our growing collection.</p>}
+        </div>
+      </section>
 
-      <VendorCTA />
-      <FinalCTA />
-
+      <section className="bg-[#282621] text-white">
+        <div className="mx-auto grid max-w-[1440px] gap-8 px-6 py-14 sm:px-10 md:grid-cols-[1fr_auto] md:items-center lg:px-14">
+          <div><p className="mb-3 text-[9px] tracking-[.25em] text-[#d0b58c]">A NOTE FROM RKFASHION</p><h2 className="font-serif text-3xl sm:text-4xl">Good style. Thoughtfully found.</h2><p className="mt-3 max-w-xl text-sm leading-7 text-white/65">Explore clothing, footwear and accessories selected for how you live, work and celebrate.</p></div>
+          <Link href="/products" className="inline-flex w-fit border border-[#cbb28e] px-7 py-3.5 text-[10px] font-semibold tracking-[.17em] transition hover:bg-white hover:text-[#282621]">SHOP THE COLLECTION</Link>
+        </div>
+      </section>
     </div>
   );
 }
 
-/* ================= CATEGORY SECTION ================= */
-
-function CategorySection({
-  category,
-  products,
-}: {
-  category: string;
-  products: Product[];
-}) {
-  return (
-    <section className="py-20">
-      <div className="container mx-auto px-6">
-
-        <div className="flex justify-between items-center mb-10">
-          <h2 className="text-3xl font-bold tracking-tight text-black dark:text-white">
-            {category.toUpperCase()} Products
-          </h2>
-
-          <Link
-            href="/"
-            className="text-sm font-medium text-black dark:text-white hover:underline"
-          >
-            ← Back to Home
-          </Link>
-        </div>
-
-        {!products.length ? (
-          <p className="text-gray-500 dark:text-gray-400">
-            No products found in this category.
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {products.map((product) => (
-              <ProductCard key={product._id} product={product} />
-            ))}
-          </div>
-        )}
-
-      </div>
-    </section>
-  );
-}
-
-/* ================= PRODUCT SECTION ================= */
-
-function ProductSection({
-  title,
-  products,
-}: {
-  title: string;
-  products: Product[];
-}) {
-  if (!products?.length) return null;
-
-  return (
-    <section className="py-20 bg-gray-50 dark:bg-zinc-950 transition-colors duration-300">
-      <div className="container mx-auto px-6">
-
-        <div className="flex justify-between items-center mb-10">
-          <h2 className="text-3xl font-bold tracking-tight text-black dark:text-white">
-            {title}
-          </h2>
-
-          <Link
-            href="/products"
-            className="text-sm font-medium text-black dark:text-white hover:underline"
-          >
-            View All →
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {products.map((product) => (
-            <ProductCard key={product._id} product={product} />
-          ))}
-        </div>
-
-      </div>
-    </section>
-  );
-}
-
-/* ================= PRODUCT CARD ================= */
-
-function ProductCard({ product }: { product: Product }) {
-  const imageUrl =
-    product.thumbnail ||
-    product.images?.[0]?.url ||
-    "/placeholder.png";
-
-  return (
-    <Link href={`/product/${product.slug}`}>
-      <div className="group bg-white dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-3 hover:shadow-lg transition cursor-pointer">
-
-        <div className="relative h-52 bg-gray-100 dark:bg-zinc-800 rounded-lg overflow-hidden">
-          <Image
-            src={imageUrl}
-            alt={product.title}
-            fill
-            className="object-cover group-hover:scale-105 transition"
-          />
-        </div>
-
-        <h3 className="mt-3 text-sm font-medium line-clamp-2 text-black dark:text-white">
-          {product.title}
-        </h3>
-
-        <p className="mt-2 font-semibold text-black dark:text-white">
-          ₹{product.price}
-        </p>
-
-        <WishlistButton productId={product._id} />
-      </div>
-    </Link>
-  );
-}
-
-/* ================= TRUST ================= */
-
-function TrustSection() {
+function CollectionBand() {
   const items = [
-    { title: "Secure Payments", icon: "🔒" },
-    { title: "Verified Sellers", icon: "✔️" },
-    { title: "Fast Delivery", icon: "🚚" },
-    { title: "Easy Returns", icon: "↩️" },
+    { title: "The everyday edit", subtitle: "Easy pieces, considered details", slug: "western-wear", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85" },
+    { title: "Celebration dressing", subtitle: "A little something extraordinary", slug: "ethnic-wear", image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85" },
+    { title: "The finishing touch", subtitle: "Accessories that make it yours", slug: "accessories", image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85" }
   ];
-
-  return (
-    <section className="py-16 bg-gray-50 dark:bg-zinc-950 transition-colors duration-300">
-      <div className="container mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6">
-
-        {items.map((item) => (
-          <div
-            key={item.title}
-            className="bg-white dark:bg-zinc-900 rounded-xl p-6 text-center shadow-sm hover:shadow-md border border-gray-200 dark:border-zinc-800 transition"
-          >
-            <div className="text-2xl mb-3">{item.icon}</div>
-
-            <p className="font-semibold text-gray-800 dark:text-white">
-              {item.title}
-            </p>
-          </div>
-        ))}
-
-      </div>
-    </section>
-  );
+  return <section className="mx-auto max-w-[1440px] px-6 pb-16 sm:px-10 lg:px-14 lg:pb-24"><div className="grid gap-4 md:grid-cols-3">{items.map(item => <Link href={"/category/" + item.slug} key={item.slug} className="group"><div className="relative aspect-[4/5] overflow-hidden bg-[#e8e1d7]"><Image src={item.image} alt={item.title} fill unoptimized className="object-cover transition duration-700 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" /><div className="absolute bottom-6 left-6 text-white"><h3 className="font-serif text-2xl">{item.title}</h3><p className="mt-1 text-xs text-white/80">{item.subtitle}</p></div></div></Link>)}</div></section>;
 }
 
-/* ================= CATEGORY SHOWCASE ================= */
-
-function CategoryShowcase() {
-  const cats = ["fashion", "medical", "electronics"];
-
-  return (
-    <section className="py-20">
-      <div className="container mx-auto px-6 grid md:grid-cols-3 gap-6">
-
-        {cats.map((c) => (
-          <Link
-            key={c}
-            href={`/?category=${c}`}
-            className="p-10 border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-black dark:text-white rounded-xl text-center hover:shadow-md transition"
-          >
-            {c.toUpperCase()}
-          </Link>
-        ))}
-
-      </div>
-    </section>
-  );
+function ProductSection({ title, eyebrow, products, href, alternate = false }: { title: string; eyebrow: string; products: Product[]; href: string; alternate?: boolean }) {
+  if (!products.length) return null;
+  return <section className={alternate ? "bg-[#f1eee8]" : "bg-[#fbfaf8]"}>
+    <div className="mx-auto max-w-[1440px] px-6 py-16 sm:px-10 lg:px-14 lg:py-20">
+      <div className="mb-8 flex items-end justify-between"><div><p className="mb-2 text-[9px] font-semibold tracking-[.25em] text-[#9a7950]">{eyebrow}</p><h2 className="font-serif text-3xl sm:text-4xl">{title}</h2></div><Link href={href} className="text-[10px] font-semibold tracking-[.14em] underline underline-offset-4">VIEW ALL ↗</Link></div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">{products.slice(0, 8).map(product => <ProductCard key={product._id} product={product} />)}</div>
+    </div>
+  </section>;
 }
-
-/* ================= CTA ================= */
-
-function VendorCTA() {
-  return (
-    <section className="py-20 text-center">
-      <Link
-        href="/for-vendors"
-        className="bg-black dark:bg-white text-white dark:text-black px-8 py-3 rounded-xl hover:bg-gray-800 dark:hover:bg-gray-200 transition"
-      >
-        Become Seller
-      </Link>
-    </section>
-  );
-}
-
-function FinalCTA() {
-  return (
-    <section className="py-20 text-center bg-black dark:bg-white text-white dark:text-black transition-colors duration-300">
-      Explore Marketplace
-    </section>
-  );
-}
-
-// // app/(public)/page.tsx
-
-// import Link from "next/link";
-// import Image from "next/image";
-// import type { Metadata } from "next";
-// import { fetchProducts } from "@/lib/api";
-// import WishlistButton from "@/components/ui/WishlistButton";
-// import type { Product } from "@/components/ui/product/product.types";
-
-// export const revalidate = 60;
-
-// export const metadata: Metadata = {
-//   title: "RK Marketplace | Multi Category Shopping",
-//   description:
-//     "Shop fashion, medical, electronics and more from verified sellers.",
-// };
-
-// export default async function HomePage({
-//   searchParams,
-// }: {
-//   searchParams: Promise<{ category?: string | string[] }>;
-// }) {
-
-//   const params = await searchParams;
-
-//   const rawCategory = params?.category;
-
-//   const category =
-//     typeof rawCategory === "string"
-//       ? rawCategory.toLowerCase()
-//       : Array.isArray(rawCategory)
-//       ? rawCategory[0].toLowerCase()
-//       : "all";
-
-//   /* ================= DATA ================= */
-
-//   let featured: Product[] = [];
-//   let newArrivals: Product[] = [];
-//   let bestSellers: Product[] = [];
-//   let categoryProducts: Product[] = [];
-
-//   try {
-//     if (category === "all") {
-//       [featured, newArrivals, bestSellers] = await Promise.all([
-//         fetchProducts({ filter: "featured", limit: 8 }),
-//         fetchProducts({ filter: "new", limit: 8 }),
-//         fetchProducts({ filter: "best", limit: 8 }),
-//       ]);
-//     } else {
-//       categoryProducts = await fetchProducts({
-//         category,
-//         limit: 12,
-//       });
-//     }
-//   } catch (error) {
-//     console.error("Homepage fetch failed:", error);
-//   }
-
-//   /* ================= UI ================= */
-
-//   return (
-//     <div className="bg-white">
-
-//       {/* ================= HERO ================= */}
-//       <section className="pt-32 pb-24 bg-linear-to-b from-gray-50 to-white">
-//         <div className="container mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
-
-//           <div>
-//             <h1 className="text-5xl md:text-6xl font-extrabold mb-6 leading-tight">
-//               {category === "all"
-//                 ? "Discover Everything in One Place"
-//                 : `${category.toUpperCase()} Marketplace`}
-//             </h1>
-
-//             <p className="text-gray-600 mb-10 text-lg max-w-xl">
-//               Shop from verified sellers across multiple categories with fast delivery and secure checkout.
-//             </p>
-
-//             <Link
-//               href={`/products${category !== "all" ? `?category=${category}` : ""}`}
-//               className="px-10 py-4 bg-black text-white rounded-xl font-semibold hover:bg-gray-800 transition"
-//             >
-//               Explore Products
-//             </Link>
-//           </div>
-
-//           <div className="hidden lg:block">
-//             <div className="relative h-105 rounded-3xl overflow-hidden shadow-xl">
-//               <Image
-//                 src="/hero-fashion.jpg"
-//                 alt="Marketplace"
-//                 fill
-//                 className="object-cover"
-//                 priority
-//               />
-//             </div>
-//           </div>
-
-//         </div>
-//       </section>
-
-//       <TrustSection />
-
-//       {/* ================= PRODUCTS ================= */}
-
-//       {category === "all" ? (
-//         <>
-//           <ProductSection title="Featured Picks" products={featured} />
-//           <ProductSection title="New This Week" products={newArrivals} />
-//           <ProductSection title="Top Selling Now" products={bestSellers} />
-//           <CategoryShowcase />
-//         </>
-//       ) : (
-//         <CategorySection category={category} products={categoryProducts} />
-//       )}
-
-//       <VendorCTA />
-//       <FinalCTA />
-
-//     </div>
-//   );
-// }
-
-// /* ================= CATEGORY SECTION ================= */
-
-// function CategorySection({
-//   category,
-//   products,
-// }: {
-//   category: string;
-//   products: Product[];
-// }) {
-//   return (
-//     <section className="py-20">
-//       <div className="container mx-auto px-6">
-
-//         <div className="flex justify-between items-center mb-10">
-//           <h2 className="text-3xl font-bold tracking-tight">
-//             {category.toUpperCase()} Products
-//           </h2>
-
-//           <Link
-//             href="/"
-//             className="text-sm font-medium hover:underline"
-//           >
-//             ← Back to Home
-//           </Link>
-//         </div>
-
-//         {!products.length ? (
-//           <p className="text-gray-500">
-//             No products found in this category.
-//           </p>
-//         ) : (
-//           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-//             {products.map((product) => (
-//               <ProductCard key={product._id} product={product} />
-//             ))}
-//           </div>
-//         )}
-
-//       </div>
-//     </section>
-//   );
-// }
-
-// /* ================= PRODUCT SECTION ================= */
-
-// function ProductSection({
-//   title,
-//   products,
-// }: {
-//   title: string;
-//   products: Product[];
-// }) {
-//   if (!products?.length) return null;
-
-//   return (
-//     <section className="py-20 bg-gray-50">
-//       <div className="container mx-auto px-6">
-
-//         <div className="flex justify-between items-center mb-10">
-//           <h2 className="text-3xl font-bold tracking-tight">
-//             {title}
-//           </h2>
-
-//           <Link
-//             href="/products"
-//             className="text-sm font-medium hover:underline"
-//           >
-//             View All →
-//           </Link>
-//         </div>
-
-//         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-//           {products.map((product) => (
-//             <ProductCard key={product._id} product={product} />
-//           ))}
-//         </div>
-
-//       </div>
-//     </section>
-//   );
-// }
-
-// /* ================= PRODUCT CARD ================= */
-
-// function ProductCard({ product }: { product: Product }) {
-//   const imageUrl =
-//     product.thumbnail ||
-//     product.images?.[0]?.url ||
-//     "/placeholder.png";
-
-//   return (
-//     <Link href={`/product/${product.slug}`}>
-//       <div className="group bg-white rounded-xl border p-3 hover:shadow-lg transition cursor-pointer">
-
-//         <div className="relative h-52 bg-gray-100 rounded-lg overflow-hidden">
-//           <Image
-//             src={imageUrl}
-//             alt={product.title}
-//             fill
-//             className="object-cover group-hover:scale-105 transition"
-//           />
-//         </div>
-
-//         <h3 className="mt-3 text-sm font-medium line-clamp-2">
-//           {product.title}
-//         </h3>
-
-//         <p className="mt-2 font-semibold">
-//           ₹{product.price}
-//         </p>
-
-//         <WishlistButton productId={product._id} />
-//       </div>
-//     </Link>
-//   );
-// }
-
-// /* ================= TRUST ================= */
-
-// function TrustSection() {
-//   const items = [
-//     { title: "Secure Payments", icon: "🔒" },
-//     { title: "Verified Sellers", icon: "✔️" },
-//     { title: "Fast Delivery", icon: "🚚" },
-//     { title: "Easy Returns", icon: "↩️" },
-//   ];
-
-//   return (
-//     <section className="py-16 bg-gray-50">
-//       <div className="container mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6">
-//         {items.map((item) => (
-//           <div
-//             key={item.title}
-//             className="bg-white rounded-xl p-6 text-center shadow-sm hover:shadow-md transition"
-//           >
-//             <div className="text-2xl mb-3">{item.icon}</div>
-//             <p className="font-semibold text-gray-800">
-//               {item.title}
-//             </p>
-//           </div>
-//         ))}
-//       </div>
-//     </section>
-//   );
-// }
-
-// /* ================= CATEGORY SHOWCASE ================= */
-
-// function CategoryShowcase() {
-//   const cats = ["fashion", "medical", "electronics"];
-
-//   return (
-//     <section className="py-20">
-//       <div className="container mx-auto px-6 grid md:grid-cols-3 gap-6">
-//         {cats.map((c) => (
-//           <Link
-//             key={c}
-//             href={`/?category=${c}`}
-//             className="p-10 border rounded-xl text-center hover:shadow-md transition"
-//           >
-//             {c.toUpperCase()}
-//           </Link>
-//         ))}
-//       </div>
-//     </section>
-//   );
-// }
-
-// /* ================= CTA ================= */
-
-// function VendorCTA() {
-//   return (
-//     <section className="py-20 text-center">
-//       <Link
-//         href="/for-vendors"
-//         className="bg-black text-white px-8 py-3 rounded-xl hover:bg-gray-800 transition"
-//       >
-//         Become Seller
-//       </Link>
-//     </section>
-//   );
-// }
-
-// function FinalCTA() {
-//   return (
-//     <section className="py-20 text-center bg-black text-white">
-//       Explore Marketplace
-//     </section>
-//   );
-// }

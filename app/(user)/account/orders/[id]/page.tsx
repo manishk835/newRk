@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
+declare global { interface Window { Razorpay: any; } }
+
 type OrderItem = {
   title: string;
   price: number;
@@ -21,6 +23,8 @@ type Order = {
   _id: string;
   items: OrderItem[];
   totalAmount: number;
+  paymentMethod?: string;
+  paymentStatus?: string;
   status: string;
   createdAt: string;
   estimatedDelivery?: string;
@@ -72,6 +76,7 @@ export default function OrderDetailPage() {
 
   const [actionLoading, setActionLoading] =
     useState(false);
+  const [error,setError]=useState("");
 
   /* ================= FETCH ORDER ================= */
 
@@ -190,6 +195,43 @@ export default function OrderDetailPage() {
       setActionLoading(false);
 
     }
+  };
+
+  const handleRetryPayment = async () => {
+    if(!order||order.paymentMethod!=="RAZORPAY")return;
+    setActionLoading(true);
+    try{
+      if(!window.Razorpay){
+        await new Promise<void>((resolve,reject)=>{
+          const script=document.createElement("script");
+          script.src="https://checkout.razorpay.com/v1/checkout.js";
+          script.onload=()=>resolve();
+          script.onerror=()=>reject(new Error("Unable to load Razorpay Checkout"));
+          document.body.appendChild(script);
+        });
+      }
+      const base=process.env.NEXT_PUBLIC_API_URL;
+      const createRes=await fetch(base+"/api/orders/razorpay/create",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:order._id})});
+      const createData=await createRes.json();
+      if(!createRes.ok)throw new Error(createData.message||"Unable to start payment");
+      const checkout=new window.Razorpay({
+        key:createData.key,amount:createData.amount,currency:createData.currency,
+        name:"RK Fashion House",description:"Complete your RKFashion order",order_id:createData.id,
+        retry:{enabled:true},
+        handler:async(response:any)=>{
+          try{
+            const verifyRes=await fetch(base+"/api/orders/razorpay/verify",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({...response,orderId:order._id})});
+            const verifyData=await verifyRes.json();
+            if(!verifyRes.ok||verifyData.success!==true||verifyData.paymentStatus!=="PAID")throw new Error(verifyData.message||"Payment is not confirmed yet");
+            await refreshOrder();
+          }catch(err:any){setError(err.message||"Payment verification pending. Refresh order status before retrying.");}
+        },
+        modal:{ondismiss:()=>{void refreshOrder();}},
+        theme:{color:"#111111"}
+      });
+      checkout.open();
+    }catch(err:any){setError(err.message||"Unable to retry payment");}
+    finally{setActionLoading(false);}
   };
 
   /* ================= STATES ================= */
@@ -392,6 +434,8 @@ export default function OrderDetailPage() {
 
         </div>
 
+        <div className="mb-6 rounded-xl bg-gray-50 dark:bg-zinc-800 p-4 text-sm space-y-2"><div className="flex justify-between"><span>Payment method</span><span>{order.paymentMethod==="COD"?"Cash on Delivery":"Razorpay"}</span></div><div className="flex justify-between"><span>Payment status</span><strong>{order.paymentStatus||"PENDING"}</strong></div></div>
+
         {/* TOTAL */}
         <div className="flex justify-between text-lg font-semibold text-black dark:text-white mb-8">
 
@@ -415,6 +459,10 @@ export default function OrderDetailPage() {
           </a>
 
         </div>
+
+        {error&&<p className="mb-4 text-sm text-red-600">{error}</p>}
+        {order.paymentStatus==="AUTHORIZED"&&<p className="mb-4 text-sm text-amber-700">Your payment is authorized and awaiting capture confirmation. Please do not pay again; refresh this page shortly.</p>}
+        {order.paymentMethod==="RAZORPAY"&&order.paymentStatus!=="PAID"&&order.paymentStatus!=="AUTHORIZED"&&order.status!=="Cancelled"&&<button onClick={handleRetryPayment} disabled={actionLoading} className="mb-4 rounded-xl bg-black px-5 py-3 text-white disabled:opacity-50 dark:bg-white dark:text-black">{actionLoading?"Opening secure checkout...":"Pay now / Retry payment"}</button>}
 
         {/* ACTIONS */}
         <div className="flex gap-4 flex-wrap">
