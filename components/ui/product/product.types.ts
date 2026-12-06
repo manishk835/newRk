@@ -7,6 +7,8 @@ export type ProductVariant = {
   _id?: string;
   size: string;
   color: string;
+  name?: string;
+  attributes?: Record<string, string | number | undefined>;
   stock: number;
   sku: string;
   priceOverride?: number;
