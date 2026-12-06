@@ -34,6 +34,12 @@ type DashboardData = {
 
   totalSellers: number;
 
+  totalCustomers?: number;
+
+  totalProducts: number;
+
+  pendingProducts?: number;
+
   pendingSellers: number;
 
   pendingOrders: number;
