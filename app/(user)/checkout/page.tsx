@@ -453,6 +453,18 @@ export default function CheckoutPage() {
     sessionStorage.removeItem("selectedCart");
   };
 
+  const applyCoupon=async()=>{
+    const code=couponInput.trim().toUpperCase();
+    if(!code){setCouponMessage("Enter a coupon code");return;}
+    try{
+      setCouponMessage("Checking coupon...");
+      const response=await fetch(process.env.NEXT_PUBLIC_API_URL+"/api/coupons/validate",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({code,orderAmount:subtotal})});
+      const data=await response.json();
+      if(!response.ok||!data.valid)throw new Error(data.message||"Coupon is not valid");
+      setCouponCode(code);setDiscount(Number(data.discount)||0);setCouponMessage("Coupon applied. Final discount is recalculated securely by the server.");
+    }catch(err:any){setCouponCode("");setDiscount(0);setCouponMessage(err.message||"Unable to apply coupon");}
+  };
+  const removeCoupon=()=>{setCouponCode("");setDiscount(0);setCouponInput("");setCouponMessage("Coupon removed");};
   /* ======================================================
      PLACE ORDER
   ====================================================== */
@@ -638,9 +650,10 @@ export default function CheckoutPage() {
                 }
               />
 
-              UPI / Card (Razorpay)
+              Razorpay — UPI, Cards, Net Banking & Wallets
 
             </label>
+            {paymentMethod==="RAZORPAY"&&<p className="ml-7 text-xs text-amber-700 dark:text-amber-400">Test mode only. Available payment methods are shown securely in Razorpay Checkout. Live payments are disabled.</p>}
 
           </div>
 
@@ -677,6 +690,14 @@ export default function CheckoutPage() {
 
           ))}
 
+          <div className="mt-5 space-y-2">
+            <label className="text-sm font-medium text-black dark:text-white">Coupon code</label>
+            <div className="flex gap-2">
+              <input value={couponInput} onChange={e=>setCouponInput(e.target.value.toUpperCase())} disabled={!!couponCode} placeholder="Enter coupon" className="min-w-0 flex-1 rounded-lg border border-gray-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"/>
+              {couponCode?<button onClick={removeCoupon} className="rounded-lg border px-3 py-2 text-sm">Remove</button>:<button onClick={applyCoupon} className="rounded-lg bg-black px-3 py-2 text-sm text-white dark:bg-white dark:text-black">Apply</button>}
+            </div>
+            {couponMessage&&<p className={couponCode?"text-xs text-green-700":"text-xs text-gray-500"}>{couponMessage}</p>}
+          </div>
           <hr className="my-4 border-gray-200 dark:border-zinc-700" />
 
           <div className="flex justify-between mb-2">
@@ -704,6 +725,8 @@ export default function CheckoutPage() {
             </span>
 
           </div>
+
+          {discount>0&&<div className="flex justify-between mb-2 text-green-700"><span>Coupon discount</span><span>-₹{discount}</span></div>}
 
           <div className="flex justify-between text-lg font-semibold mb-6">
 
