@@ -200,14 +200,9 @@ export default function VariantGenerator({
 
             stock: 0,
 
-            sku: name
-              .replace(
-                /\s+/g,
-                "-"
-              )
-              .toUpperCase(),
+            sku: `${skuPrefix}-${name.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toUpperCase()}`,
 
-            priceOverride: 0,
+            priceOverride: undefined,
           };
         }
       );
