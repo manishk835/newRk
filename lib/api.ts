@@ -35,8 +35,7 @@ throw new Error(message);
 
 
 export async function loginUser(data: {
-  phone: string;
-  email: string;
+  identifier: string;
   password: string;
 }) {
   const res = await fetch(`${BASE_URL}/api/auth/login`, {
@@ -54,6 +53,7 @@ export async function loginUser(data: {
 export async function registerUser(data: {
   name: string;
   phone: string;
+  email: string;
   password: string;
 }) {
   const res = await fetch(`${BASE_URL}/api/auth/register`, {
@@ -228,25 +228,14 @@ export async function fetchProductsByCategory(
 ====================================================== */
 
 export async function createOrder(payload: any) {
-  const res = await fetch(`${BASE_URL}/api/orders`, {
+  return apiFetch("/orders", {
     method: "POST",
-    credentials: "include", // 🔥 important for auth
-    headers: {
-      "Content-Type": "application/json",
-    },
     body: JSON.stringify(payload),
   });
-
-  return handleResponse(res);
 }
 
 export async function fetchUserOrders() {
-  const res = await fetch(`${BASE_URL}/api/orders/my`, {
-    credentials: "include",
-    cache: "no-store",
-  });
-
-  return handleResponse(res);
+  return apiFetch("/orders/my", { cache: "no-store" });
 }
 
 /* ======================================================
