@@ -330,6 +330,14 @@ export default function LoginPage() {
             Create your account
           </button>
 
+          <button
+            type="button"
+            onClick={() => router.push("/seller-login")}
+            className="w-full mt-3 text-sm text-[#F5A623] hover:underline"
+          >
+            Seller? Sign in to your seller account
+          </button>
+
         </div>
 
       </div>
