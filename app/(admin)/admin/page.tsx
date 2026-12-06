@@ -301,7 +301,7 @@ export default function AdminDashboardPage() {
           </h2>
 
           <span className="text-xs text-gray-500 dark:text-gray-400">
-            Last 7 days
+            Last 30 days
           </span>
 
         </div>
