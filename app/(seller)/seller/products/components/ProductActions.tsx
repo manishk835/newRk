@@ -39,18 +39,6 @@ export default function ProductActions({
     product?.category &&
     product?.price;
 
-  /* ================= SAVE DRAFT ================= */
-
-  const handleSaveDraft = () => {
-
-    localStorage.setItem(
-      "draft_product",
-      JSON.stringify(product)
-    );
-
-    alert("💾 Draft Saved");
-  };
-
   return (
     <Card className="border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm transition-colors duration-300">
 
