@@ -142,6 +142,13 @@ export async function fetchProductBySlug(
   }
 }
 
+export type SearchPageResult = { products: Product[]; total: number; pagination: { page: number; limit: number; totalPages: number } };
+export async function searchProductsPage(query: string, page = 1): Promise<SearchPageResult> {
+  const params = new URLSearchParams({ q: query, page: String(page), limit: "24" });
+  const res = await fetch(`${BASE_URL}/api/products/search?${params.toString()}`, { cache: "no-store" });
+  const data = await handleResponse<any>(res);
+  return { products: Array.isArray(data) ? data : data?.products || [], total: Number(data?.total ?? data?.products?.length ?? 0), pagination: data?.pagination || { page, limit: 24, totalPages: 0 } };
+}
 export async function searchProducts(
   query: string
 ): Promise<Product[]> {
