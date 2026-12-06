@@ -84,6 +84,7 @@ export default function ProductTable({
                 <th className="p-4 text-center font-medium">
                   Status
                 </th>
+                <th className="p-4 text-center font-medium">Actions</th>
 
               </tr>
 
