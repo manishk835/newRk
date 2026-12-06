@@ -295,9 +295,8 @@ export default function ProductForm({
                 onChange={(e) =>
                   setProduct({
                     ...product,
-                    price: Number(
-                      e.target.value
-                    ),
+                    price: Number(e.target.value),
+                    discountPercent: product.originalPrice && product.originalPrice > Number(e.target.value) ? Math.round((product.originalPrice-Number(e.target.value))/product.originalPrice*100) : 0,
                   })
                 }
                 className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-xl outline-none"
@@ -306,7 +305,7 @@ export default function ProductForm({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div><label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">MRP / Original price (₹)</label><input type="number" min="0" value={product.originalPrice || ""} onChange={e => setProduct({ ...product, originalPrice: e.target.value ? Number(e.target.value) : undefined })} className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-xl" /></div>
+              <div><label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">MRP / Original price (₹)</label><input type="number" min="0" value={product.originalPrice || ""} onChange={e => setProduct({ ...product, originalPrice: e.target.value ? Number(e.target.value) : undefined, discountPercent: e.target.value && Number(e.target.value) > product.price ? Math.round((Number(e.target.value)-product.price)/Number(e.target.value)*100) : 0 })} className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-xl" /></div>
               <div><label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">Discount (%)</label><input type="number" min="0" max="100" value={product.discountPercent || ""} readOnly className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-xl" /></div>
             </div>
 
