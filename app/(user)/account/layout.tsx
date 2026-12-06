@@ -17,108 +17,20 @@ type NavItem = {
   badge?: boolean;
 };
 
-const navSections: {
-  title: string;
-  items: NavItem[];
-}[] = [
-  {
-    title: "Overview",
-    items: [
-      {
-        href: "/account",
-        label: "Dashboard",
-        icon: "🏠",
-      },
-
-      {
-        href: "/account/profile",
-        label: "My Profile",
-        icon: "👤",
-      },
-
-      {
-        href: "/account/orders",
-        label: "My Orders",
-        icon: "📦",
-        badge: true,
-      },
-
-      {
-        href: "/account/returns",
-        label: "Returns & Refunds",
-        icon: "↩️",
-      },
-    ],
-  },
-
-  {
-    title: "Shopping",
-    items: [
-      {
-        href: "/account/favorites",
-        label: "Wishlist",
-        icon: "❤️",
-      },
-
-      {
-        href: "/account/address",
-        label: "Saved Addresses",
-        icon: "📍",
-      },
-
-      {
-        href: "/account/coupons",
-        label: "Coupons & Offers",
-        icon: "🏷️",
-      },
-    ],
-  },
-
-  {
-    title: "Payments",
-    items: [
-      {
-        href: "/account/wallet",
-        label: "Wallet",
-        icon: "💰",
-      },
-
-      {
-        href: "/account/payments",
-        label: "Payment Methods",
-        icon: "💳",
-      },
-
-      {
-        href: "/account/transactions",
-        label: "Transactions",
-        icon: "📜",
-      },
-    ],
-  },
-
-  {
-    title: "Account",
-    items: [
-      {
-        href: "/account/security",
-        label: "Login & Security",
-        icon: "🔐",
-      },
-
-      {
-        href: "/account/notifications",
-        label: "Notifications",
-        icon: "🔔",
-      },
-
-      {
-        href: "/account/support",
-        label: "Help & Support",
-        icon: "📞",
-      },
-    ],
-  },
+const navSections: { title: string; items: NavItem[] }[] = [
+  { title: "Overview", items: [
+    { href: "/account", label: "Dashboard", icon: "🏠" },
+    { href: "/account/profile", label: "My Profile", icon: "👤" },
+    { href: "/account/orders", label: "My Orders", icon: "📦", badge: true },
+  ] },
+  { title: "Shopping", items: [
+    { href: "/account/favorites", label: "Wishlist", icon: "❤️" },
+    { href: "/account/address", label: "Saved Addresses", icon: "📍" },
+  ] },
+  { title: "Account", items: [
+    { href: "/account/security", label: "Login & Security", icon: "🔐" },
+    { href: "/account/support", label: "Help & Support", icon: "📞" },
+  ] },
 ];
 
 export default function AccountLayout({
