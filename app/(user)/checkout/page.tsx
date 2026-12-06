@@ -4,7 +4,7 @@
 
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/features/cart/CartContext";
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -43,6 +43,11 @@ export default function CheckoutPage() {
     useState<"COD" | "RAZORPAY">("COD");
 
   const [error, setError] = useState("");
+  const [couponInput,setCouponInput]=useState("");
+  const [couponCode,setCouponCode]=useState("");
+  const [discount,setDiscount]=useState(0);
+  const [couponMessage,setCouponMessage]=useState("");
+  const checkoutKey=useRef<string>("");
 
   /* ================= ADD ADDRESS STATE ================= */
 
@@ -233,8 +238,7 @@ export default function CheckoutPage() {
   const deliveryFee =
     subtotal >= 999 ? 0 : 49;
 
-  const totalAmount =
-    subtotal + deliveryFee;
+  const totalAmount = Math.max(0,subtotal + deliveryFee - discount);
 
   /* ======================================================
      CREATE ORDER
@@ -249,6 +253,7 @@ export default function CheckoutPage() {
 
         headers: {
           "Content-Type": "application/json",
+          "Idempotency-Key": checkoutKey.current || (checkoutKey.current=crypto.randomUUID()),
         },
 
         credentials: "include",
@@ -269,6 +274,7 @@ export default function CheckoutPage() {
           })),
 
           paymentMethod,
+          couponCode: couponCode || undefined,
         }),
       }
     );
@@ -292,6 +298,15 @@ export default function CheckoutPage() {
     orderId: string
   ) => {
     try {
+      if(!window.Razorpay){
+        await new Promise<void>((resolve,reject)=>{
+          const script=document.createElement("script");
+          script.src="https://checkout.razorpay.com/v1/checkout.js";
+          script.onload=()=>resolve();
+          script.onerror=()=>reject(new Error("Unable to load Razorpay Checkout"));
+          document.body.appendChild(script);
+        });
+      }
       const rpRes = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/orders/razorpay/create`,
         {
@@ -376,7 +391,7 @@ export default function CheckoutPage() {
         
             const verifyData = await verifyRes.json().catch(() => ({}));
         
-            if (!verifyRes.ok) {
+            if (!verifyRes.ok || verifyData.success !== true || verifyData.paymentStatus !== "PAID") {
               throw new Error(
                 verifyData?.message || "Payment verification failed"
               );
@@ -427,13 +442,8 @@ export default function CheckoutPage() {
 
   const clearOrderedItems = () => {
 
-    const remaining = state.items.filter(
-      (item) =>
-        !selectedCart.find(
-          (sc: any) =>
-            sc.product._id === item.product._id
-        )
-    );
+    const selectedKeys=new Set(selectedCart.map((sc:any)=>sc.product._id+":"+sc.variant?.sku));
+    const remaining = state.items.filter(item=>!selectedKeys.has(item.product._id+":"+item.variant?.sku));
 
     dispatch({
       type: "SET_CART",
