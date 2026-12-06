@@ -36,7 +36,10 @@ type Product = {
 
   category: string;
 
-  subCategory?: string;
+  subCategory: string;
+
+  originalPrice?: number;
+  discountPercent?: number;
 
   price: number;
 
@@ -77,8 +80,11 @@ export default function ProductForm({
   const [product, setProduct] =
     useState<Product>({
       name: "",
-      category: "",
+      category: "fashion",
+      subCategory: "",
       price: 0,
+      originalPrice: 0,
+      discountPercent: 0,
       description: "",
       features: "",
       images: [],
@@ -259,12 +265,18 @@ export default function ProductForm({
                   Fashion
                 </option>
 
-                <option value="grocery">
-                  Grocery
-                </option>
+
 
               </select>
 
+            </div>
+
+            <div>
+              <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">Fashion subcategory</label>
+              <select required value={product.subCategory || ""} onChange={(e) => setProduct({ ...product, subCategory: e.target.value })} className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-xl outline-none">
+                <option value="">Select subcategory</option>
+                {["men","women","kids","ethnic-wear","western-wear","traditional-indian-wear","casual-wear","formal-wear","sportswear","winter-wear","footwear","sneakers","sandals-slippers","bags-wallets","accessories","watches","jewellery","belts-sunglasses","beauty-accessories"].map(value => <option key={value} value={value}>{value.replaceAll("-"," ").replace(/\\b\\w/g, c => c.toUpperCase())}</option>)}
+              </select>
             </div>
 
             {/* PRICE */}
@@ -291,6 +303,11 @@ export default function ProductForm({
                 className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-xl outline-none"
               />
 
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">MRP / Original price (₹)</label><input type="number" min="0" value={product.originalPrice || ""} onChange={e => setProduct({ ...product, originalPrice: Number(e.target.value) })} className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-xl" /></div>
+              <div><label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">Discount (%)</label><input type="number" min="0" max="100" value={product.discountPercent || ""} onChange={e => setProduct({ ...product, discountPercent: Number(e.target.value) })} className="w-full border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-black dark:text-white px-4 py-3 rounded-xl" /></div>
             </div>
 
             {/* FEATURES */}
