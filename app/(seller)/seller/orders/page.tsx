@@ -460,31 +460,12 @@ export default function SellerOrdersPage() {
                           className="border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-black dark:text-white px-2 py-1 text-sm rounded outline-none"
                         >
 
-                          <option>
-                            Pending
-                          </option>
-
-                          <option>
-                            Confirmed
-                          </option>
-
-                          <option>
-                            Packed
-                          </option>
-
-                          <option>
-                            Shipped
-                          </option>
-
-                          <option>
-                            Delivered
-                          </option>
-
-                          <option>
-                            Cancelled
-                          </option>
+                          {["Pending","Confirmed","Packed","Shipped","Delivered"].filter((status,index) => status === order.status || index === ["Pending","Confirmed","Packed","Shipped","Delivered"].indexOf(order.status) + 1).map(status => <option key={status} value={status}>{status}</option>)}
 
                         </select>
+                        {["Pending","Confirmed"].includes(order.status) && (
+                          <button disabled={updatingId===order._id} onClick={async()=>{if(!window.confirm("Cancel your unshipped items in this order?"))return;try{setUpdatingId(order._id);await apiFetch(`/seller/orders/${order._id}/cancel`,{method:"POST"});await loadOrders();}catch(e:any){window.alert(e.message||"Cancellation failed");}finally{setUpdatingId(null);}}} className="mt-2 block text-xs text-red-600 hover:underline">Cancel unshipped items</button>
+                        )}
 
                       </td>
 
