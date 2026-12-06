@@ -23,6 +23,9 @@ export default function ProductTable({
   const [search, setSearch] =
     useState("");
 
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
   /* ================= FILTER ================= */
 
   const filtered =
