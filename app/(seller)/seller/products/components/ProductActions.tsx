@@ -97,15 +97,6 @@ export default function ProductActions({
 
         </div>
 
-        {/* SAVE DRAFT */}
-        <Button
-          variant="outline"
-          className="w-full border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-black dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-800 transition"
-          onClick={handleSaveDraft}
-        >
-          💾 Save Draft
-        </Button>
-
         {/* SUBMIT */}
         <Button
           onClick={onSubmit}
@@ -127,7 +118,7 @@ export default function ProductActions({
 
         {/* INFO */}
         <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-          Make sure all required product details are filled before publishing.
+          New listings and material edits are submitted for RKFashion review. Only approved listings appear in the marketplace.
         </p>
 
       </CardContent>
