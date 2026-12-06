@@ -76,6 +76,7 @@ export default function OrderDetailPage() {
 
   const [actionLoading, setActionLoading] =
     useState(false);
+  const [error,setError]=useState("");
 
   /* ================= FETCH ORDER ================= */
 
@@ -433,7 +434,9 @@ export default function OrderDetailPage() {
 
         </div>
 
-        <div className="mb-6 rounded-xl bg-gray-50 dark:bg-zinc-800 p-4 text-sm space-y-2"><div className="flex justify-between"><span>Payment method</span><span>{order.paymentMethod==="COD"?"Cash on Delivery":"Razorpay"}</span></div><div className="flex justify-between"><span>Payment status</span><strong>{order.paymentStatus||"PENDING"}</strong></div></div>\n\n        {/* TOTAL */}
+        <div className="mb-6 rounded-xl bg-gray-50 dark:bg-zinc-800 p-4 text-sm space-y-2"><div className="flex justify-between"><span>Payment method</span><span>{order.paymentMethod==="COD"?"Cash on Delivery":"Razorpay"}</span></div><div className="flex justify-between"><span>Payment status</span><strong>{order.paymentStatus||"PENDING"}</strong></div></div>
+
+        {/* TOTAL */}
         <div className="flex justify-between text-lg font-semibold text-black dark:text-white mb-8">
 
           <span>Total</span>
