@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/app/providers/AuthProvider";
+import { apiFetch } from "@/lib/api/client";
 const API = process.env.NEXT_PUBLIC_API_URL;
 let cachedIds: string[] | null = null;
 let pendingLoad: Promise<string[]> | null = null;
@@ -10,7 +11,7 @@ async function loadWishlist(): Promise<string[]> {
   if (!API) throw new Error("Store API is not configured.");
   if (cachedIds) return cachedIds;
   if (!pendingLoad) pendingLoad = fetch(API + "/api/wishlist", { credentials: "include", cache: "no-store" })
-    .then(async response => { const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.message || "Could not load wishlist."); const items = data.wishlist || data.products || []; cachedIds = items.map((item: any) => String(item._id || item.id || item)); return cachedIds; })
+    .then(async response => { const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.message || "Could not load wishlist."); const items = data.wishlist || data.products || []; const ids: string[] = items.map((item: any) => String(item._id || item.id || item)); cachedIds = ids; return ids; })
     .finally(() => { pendingLoad = null; });
   return pendingLoad;
 }
@@ -34,9 +35,10 @@ export function useWishlist() {
     const exists = wishlist.includes(productId);
     try {
       setError(null);
-      const response = await fetch(API + (exists ? "/api/wishlist/" + productId : "/api/wishlist"), { method: exists ? "DELETE" : "POST", credentials: "include", headers: exists ? undefined : { "Content-Type": "application/json" }, body: exists ? undefined : JSON.stringify({ productId }) });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || "Wishlist update failed.");
+      await apiFetch(exists ? `/wishlist/${productId}` : "/wishlist", {
+        method: exists ? "DELETE" : "POST",
+        body: exists ? undefined : JSON.stringify({ productId }),
+      });
       const next = exists ? wishlist.filter(id => id !== productId) : [...wishlist, productId];
       cachedIds = next; setWishlist(next); return true;
     } catch (err) { setError(err instanceof Error ? err.message : "Wishlist update failed."); return false; }
