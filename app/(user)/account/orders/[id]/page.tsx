@@ -461,7 +461,7 @@ export default function OrderDetailPage() {
         </div>
 
         {error&&<p className="mb-4 text-sm text-red-600">{error}</p>}
-        {order.paymentMethod==="RAZORPAY"&&order.paymentStatus!=="PAID"&&order.status!=="Cancelled"&&<button onClick={handleRetryPayment} disabled={actionLoading} className="mb-4 rounded-xl bg-black px-5 py-3 text-white disabled:opacity-50 dark:bg-white dark:text-black">{actionLoading?"Opening secure checkout...":"Pay now / Retry payment"}</button>}
+        {order.paymentMethod==="RAZORPAY"&&order.paymentStatus!=="PAID"&&order.paymentStatus!=="AUTHORIZED"&&order.status!=="Cancelled"&&<button onClick={handleRetryPayment} disabled={actionLoading} className="mb-4 rounded-xl bg-black px-5 py-3 text-white disabled:opacity-50 dark:bg-white dark:text-black">{actionLoading?"Opening secure checkout...":"Pay now / Retry payment"}</button>}
 
         {/* ACTIONS */}
         <div className="flex gap-4 flex-wrap">
