@@ -5,7 +5,6 @@ import { Heart, ZoomIn, Truck, ShieldCheck, Ruler, CheckCircle2 } from "lucide-r
 import { useCart } from "@/features/cart/CartContext";
 import { useWishlist } from "@/app/hooks/useWishlist";
 import type { Product } from "@/components/ui/product/product.types";
-import ProductReviews from "@/components/ui/product/ProductReviews";
 
 export default function ProductDetailClient({ product }: { product: Product }) {
   const variants = product.variants || [];
@@ -81,7 +80,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         <div className="mt-6 grid grid-cols-2 gap-3 text-[11px] text-[#6e675d]"><div className="flex items-center gap-2"><ShieldCheck size={16} /> Secure checkout</div><div className="flex items-center gap-2"><Truck size={16} /> Delivery updates</div></div>
         <div className="my-7 border-t border-[#e7e1d8]" /><h2 className="mb-3 text-xs font-semibold tracking-[.15em]">PRODUCT DETAILS</h2><p className="whitespace-pre-line text-sm leading-7 text-[#716a60]">{product.description || product.shortDescription || "Product details will be updated by the seller."}</p>
         <div className="mt-5 space-y-2 text-xs text-[#716a60]">{product.material && <p><span className="font-semibold text-[#39352f]">Material:</span> {product.material}</p>}{product.fit && <p><span className="font-semibold text-[#39352f]">Fit:</span> {product.fit}</p>}{product.pattern && <p><span className="font-semibold text-[#39352f]">Pattern:</span> {product.pattern}</p>}{product.careInstructions && <p><span className="font-semibold text-[#39352f]">Care:</span> {product.careInstructions}</p>}</div>
-        <div className="mt-8 border-t border-[#e7e1d8] pt-6"><ProductReviews productId={product._id} /></div>
+        <div className="mt-8 border-t border-[#e7e1d8] pt-6"><h2 className="text-xs font-semibold tracking-[.15em]">CUSTOMER REVIEWS</h2>{product.rating && <p className="mt-3 text-sm">★ {product.rating.toFixed(1)} / 5 <span className="text-xs text-[#938c81]">({product.reviewsCount || 0} ratings)</span></p>}<p className="mt-3 text-xs leading-6 text-[#81796e]">{product.reviewsCount ? "Customer feedback is reflected in the rating above." : "No customer reviews have been published for this product yet."}</p></div>
       </div>
     </div>
     {zoomOpen && <div role="dialog" aria-modal="true" aria-label="Product image zoom" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4" onClick={() => setZoomOpen(false)}><button type="button" aria-label="Close image zoom" className="absolute right-5 top-5 text-3xl text-white">×</button><img src={activeImage} alt={product.title} className="max-h-[92vh] max-w-[92vw] object-contain" /></div>}

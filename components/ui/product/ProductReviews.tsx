@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 type Review={_id:string;rating:number;title?:string;body:string;verifiedPurchase?:boolean;createdAt:string;user?:{name?:string}};
 const API=process.env.NEXT_PUBLIC_API_URL;
 export default function ProductReviews({productId}:{productId:string}){
