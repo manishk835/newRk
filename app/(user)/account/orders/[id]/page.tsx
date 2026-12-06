@@ -461,6 +461,7 @@ export default function OrderDetailPage() {
         </div>
 
         {error&&<p className="mb-4 text-sm text-red-600">{error}</p>}
+        {order.paymentStatus==="AUTHORIZED"&&<p className="mb-4 text-sm text-amber-700">Your payment is authorized and awaiting capture confirmation. Please do not pay again; refresh this page shortly.</p>}
         {order.paymentMethod==="RAZORPAY"&&order.paymentStatus!=="PAID"&&order.paymentStatus!=="AUTHORIZED"&&order.status!=="Cancelled"&&<button onClick={handleRetryPayment} disabled={actionLoading} className="mb-4 rounded-xl bg-black px-5 py-3 text-white disabled:opacity-50 dark:bg-white dark:text-black">{actionLoading?"Opening secure checkout...":"Pay now / Retry payment"}</button>}
 
         {/* ACTIONS */}
