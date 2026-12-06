@@ -24,6 +24,23 @@ async function getProducts(filter: string): Promise<Product[]> {
   }
 }
 
+async function getMarketplaceContent() {
+  if (!API_URL) return { hero: null, brands: [] as any[] };
+  try {
+    const [bannerResponse, brandResponse] = await Promise.all([
+      fetch(API_URL + "/api/marketplace/banners?placement=home-hero", { next: { revalidate: 120 } }),
+      fetch(API_URL + "/api/marketplace/brands?featured=true&limit=12", { next: { revalidate: 300 } })
+    ]);
+    const [bannerData, brandData] = await Promise.all([
+      bannerResponse.ok ? bannerResponse.json() : Promise.resolve({ banners: [] }),
+      brandResponse.ok ? brandResponse.json() : Promise.resolve({ items: [] })
+    ]);
+    return { hero: bannerData.banners?.[0] || null, brands: brandData.items || [] };
+  } catch {
+    return { hero: null, brands: [] as any[] };
+  }
+}
+
 const collections = [
   { title: "The everyday edit", subtitle: "Easy pieces, considered details", slug: "western-wear", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85" },
   { title: "Celebration dressing", subtitle: "A little something extraordinary", slug: "ethnic-wear", image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85" },
@@ -36,23 +53,26 @@ const categoryTiles = [
 ];
 
 export default async function HomePage() {
-  const [newArrivals, bestSellers, trending] = await Promise.all([
-    getProducts("new"), getProducts("best"), getProducts("featured")
+  const [newArrivals, bestSellers, trending, marketplace] = await Promise.all([
+    getProducts("new"), getProducts("best"), getProducts("featured"), getMarketplaceContent()
   ]);
-  const brands = Array.from(new Set([...newArrivals, ...bestSellers, ...trending].map(p => p.brand).filter(Boolean))).slice(0, 8);
+  const brands = marketplace.brands.length
+    ? marketplace.brands.map((brand: any) => brand.name)
+    : Array.from(new Set([...newArrivals, ...bestSellers, ...trending].map(p => p.brand).filter(Boolean))).slice(0, 8);
+  const hero = marketplace.hero;
 
   return (
     <div>
       <section className="relative isolate min-h-[590px] overflow-hidden bg-[#ded6ca] sm:min-h-[650px]">
-        <Image src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=2200&q=90" alt="Contemporary fashion editorial" fill priority unoptimized className="object-cover object-[center_35%]" />
+        <Image src={hero?.image?.url || "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=2200&q=90"} alt={hero?.image?.alt || hero?.title || "Contemporary fashion editorial"} fill priority unoptimized className="object-cover object-[center_35%]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#171612]/70 via-[#171612]/25 to-transparent" />
         <div className="relative mx-auto flex min-h-[590px] max-w-[1440px] items-center px-6 py-20 sm:min-h-[650px] sm:px-10 lg:px-14">
           <div className="max-w-xl text-white">
-            <p className="mb-5 text-[10px] font-semibold tracking-[.3em] text-[#e3d0b1] sm:text-xs">THE NEW SEASON · 2026</p>
-            <h1 className="font-serif text-5xl leading-[1.08] tracking-[-.035em] sm:text-6xl lg:text-7xl">Wear what<br /><em className="font-normal">moves you.</em></h1>
+            <p className="mb-5 text-[10px] font-semibold tracking-[.3em] text-[#e3d0b1] sm:text-xs">{hero?.subtitle || "THE NEW SEASON · 2026"}</p>
+            <h1 className="font-serif text-5xl leading-[1.08] tracking-[-.035em] sm:text-6xl lg:text-7xl">{hero?.title || <>Wear what<br /><em className="font-normal">moves you.</em></>}</h1>
             <p className="mt-6 max-w-md text-sm leading-7 text-white/85 sm:text-base">A considered collection of clothing, footwear and finishing touches for every version of you.</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/products" className="bg-[#f5f1e9] px-7 py-3.5 text-[10px] font-semibold tracking-[.18em] text-[#28251f] transition hover:bg-white">DISCOVER THE EDIT</Link>
+              <Link href={hero?.href || "/products"} className="bg-[#f5f1e9] px-7 py-3.5 text-[10px] font-semibold tracking-[.18em] text-[#28251f] transition hover:bg-white">DISCOVER THE EDIT</Link>
               <Link href="/category/women" className="border border-white/70 px-7 py-3.5 text-[10px] font-semibold tracking-[.18em] text-white transition hover:bg-white/10">SHOP WOMEN</Link>
             </div>
           </div>
