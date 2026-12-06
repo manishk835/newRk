@@ -93,17 +93,12 @@ export default function SellerOrdersPage() {
 
       const data =
         await apiFetch(
-          "/marketplace/seller/orders"
+          "/seller/orders"
         );
 
-      const rows = Array.isArray(data) ? data : data?.items || [];
-      const list = rows.map((order: any) => {
-        const ownItems = order.items || [];
-        const itemStatuses = ownItems.map((item: any) => item.status).filter(Boolean);
-        const ownStatus = itemStatuses.length && itemStatuses.every((value: string) => value === itemStatuses[0]) ? itemStatuses[0] : order.status;
-        const sellerTotal = ownItems.reduce((sum: number, item: any) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
-        return { ...order, status: ownStatus, sellerTotal };
-      });
+      const list = Array.isArray(data)
+        ? data
+        : [];
 
       setOrders(list);
 
@@ -171,7 +166,7 @@ export default function SellerOrdersPage() {
       setUpdatingId(id);
 
       await apiFetch(
-        `/marketplace/seller/orders/${id}/status`,
+        `/seller/orders/${id}/status`,
         {
           method: "PATCH",
 

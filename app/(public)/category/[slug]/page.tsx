@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ProductCard from "@/components/ui/product/ProductCard";
 import CategorySort from "@/components/ui/category/CategorySort";
 import BrandFilter from "@/components/ui/category/BrandFilter";
@@ -27,7 +28,7 @@ const fashionCollections: Record<string, { title: string; type: string }> = {
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams?: Promise<{ type?: string; sort?: string; brand?: string; size?: string; color?: string; rating?: string; minPrice?: string; maxPrice?: string }>;
+  searchParams?: Promise<{ type?: string; sort?: string; brand?: string; size?: string; color?: string; rating?: string; minPrice?: string; maxPrice?: string; page?: string; available?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -45,6 +46,10 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const type = filtersQuery.type || collection?.type;
   if (type) query.set("type", type);
   if (filtersQuery.sort) query.set("sort", filtersQuery.sort);
+  const currentPage = Math.max(1, Number(filtersQuery.page) || 1);
+  query.set("page", String(currentPage));
+  query.set("limit", "24");
+  if (filtersQuery.available === "true") query.set("available", "true");
   if (filtersQuery.brand) query.set("brand", filtersQuery.brand);
   if (filtersQuery.rating) query.set("rating", filtersQuery.rating);
   if (filtersQuery.minPrice) query.set("minPrice", filtersQuery.minPrice);
@@ -57,12 +62,14 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   let products: Product[] = [];
   let filters: any = { brands: [], subCategories: [], sizes: [], colors: [], ratings: [5,4,3,2,1], priceRange: { minPrice: 0, maxPrice: 0 } };
   let error = false;
+  let total = 0;
   try {
     if (!API) throw new Error("Store API is not configured.");
     const response = await fetch(API + "/api/products/category/" + encodeURIComponent(category) + (query.size ? "?" + query.toString() : ""), { cache: "no-store" });
     if (!response.ok) throw new Error("Unable to load this collection.");
     const data = await response.json();
     products = data.products || [];
+    total = Number(data.total ?? data.pagination?.total ?? products.length);
     filters = { ...filters, ...(data.filters || {}) };
     const sizes = new Set<string>();
     const colors = new Set<string>();
@@ -86,9 +93,14 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       <div className="grid gap-8 lg:grid-cols-[230px_1fr]">
         <aside className="hidden h-fit border border-[#e8e2d9] bg-white p-5 lg:block"><h2 className="mb-5 text-xs font-semibold tracking-[.15em]">FILTER BY</h2><SubCategoryFilter subCategories={filters.subCategories || []} /><SizeFilter sizes={filters.sizes || []} /><ColorFilter colors={filters.colors || []} /><BrandFilter brands={filters.brands || []} /><RatingFilter ratings={filters.ratings || []} /><PriceFilter priceRange={filters.priceRange || { minPrice: 0, maxPrice: 0 }} /></aside>
         <div>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-[#81796e]">{products.length} pieces in this edit</p><div className="flex items-center gap-3"><ClearFilters /><CategorySort /></div></div>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-[#81796e]">{total} pieces in this edit</p><div className="flex items-center gap-3"><ClearFilters /><CategorySort /></div></div>
+          <div className="mb-4 flex items-center justify-between gap-3 text-xs text-[#6f685e]">
+            <span>Availability</span>
+            <Link href={(() => { const p = new URLSearchParams(); Object.entries(filtersQuery).forEach(([k,v]) => { if (k !== "page" && v) p.set(k,String(v)); }); if (filtersQuery.available === "true") p.delete("available"); else p.set("available","true"); return "?" + p.toString(); })()} className="underline underline-offset-4">{filtersQuery.available === "true" ? "Show all items" : "In-stock only"}</Link>
+          </div>
           <StickyActiveFilters />
           {error ? <div className="border border-[#e7d4ce] bg-[#fbf3f0] p-8 text-center text-sm text-[#8c4b3d]">We couldn't load this collection. Please check your connection and try again.</div> : !products.length ? <div className="border border-dashed border-[#d9d2c7] p-14 text-center"><h2 className="font-serif text-2xl">Nothing here just yet</h2><p className="mt-2 text-xs text-[#81796e]">Try another collection or clear your filters.</p></div> : <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-3 xl:grid-cols-4">{products.map(product => <ProductCard key={product._id} product={product} />)}</div>}
+          {total > 24 && <nav aria-label="Product pages" className="mt-10 flex flex-wrap justify-center gap-2">{Array.from({length:Math.ceil(total/24)},(_,i)=>i+1).map(page=>{const p=new URLSearchParams();Object.entries(filtersQuery).forEach(([k,v])=>{if(v)p.set(k,String(v));});p.set("page",String(page));return <Link key={page} href={"?"+p.toString()} aria-current={page===currentPage?"page":undefined} className={"min-w-9 border px-3 py-2 text-center text-xs "+(page===currentPage?"border-[#282621] bg-[#282621] text-white":"border-[#ded8ce] bg-white text-[#5f5a51]")}>{page}</Link>;})}</nav>}
           <MobileFilterDrawer brands={filters.brands || []} subCategories={filters.subCategories || []} sizes={filters.sizes || []} colors={filters.colors || []} ratings={filters.ratings || []} priceRange={filters.priceRange || { minPrice: 0, maxPrice: 0 }} />
         </div>
       </div>
