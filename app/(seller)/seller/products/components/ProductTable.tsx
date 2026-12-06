@@ -218,6 +218,12 @@ export default function ProductTable({
                       </span>
 
                     </td>
+                    <td className="p-4 text-center">
+                      <div className="flex justify-center gap-3">
+                        <Link href={`/seller/products/${p._id}/edit`} className="text-blue-600 hover:underline">Edit</Link>
+                        <button disabled={busyId===p._id} onClick={async()=>{if(!p._id||!window.confirm("Delete this product listing?"))return;setBusyId(p._id);try{await apiFetch(`/seller/products/${p._id}`,{method:"DELETE"});setDeletedIds(ids=>[...ids,p._id!]);}catch{window.alert("Could not delete product");}finally{setBusyId(null);}}} className="text-red-600 hover:underline disabled:opacity-50">{busyId===p._id?"Deleting…":"Delete"}</button>
+                      </div>
+                    </td>
 
                   </tr>
                 );
