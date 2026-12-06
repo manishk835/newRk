@@ -18,7 +18,7 @@ export type Product = {
   attributes?: Record<string, unknown>;
 };
 
-export const createProduct = (data: Product) =>
+export const createProduct = (data: any) =>
   apiFetch("/products/seller/create", { method: "POST", body: JSON.stringify(data) });
 
 export const getMyProducts = async () => {
